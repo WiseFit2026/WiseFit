@@ -1,0 +1,2324 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#021C40">
+<title>WiseFit — Mostre as roupas da sua loja em modelos virtuais | Compuwise</title>
+<meta name="description" content="Use fotos das peças que você já tem para criar novas formas de apresentar as suas peças. Imagens e vídeos para sua vitrine digital, redes sociais e catálogo.">
+
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="assets/favicon-16.png">
+<link rel="icon" type="image/png" sizes="512x512" href="assets/favicon-512.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<script src="assets/tracking.js" defer></script>
+
+<!-- Liga o modo "aparece ao rolar" ANTES da primeira pintura, senao a
+     pagina pisca inteira e depois some. Quem pediu menos movimento fica
+     de fora, e o vigia la' embaixo desfaz isso se o observador falhar. -->
+<script>if(!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.className+=' tem-reveal';}</script>
+
+<link rel="preload" as="image" href="assets/hero-bg.webp">
+<link rel="preload" as="image" href="assets/modelo-camisa.webp">
+
+<style>
+/* ============================================================
+   WiseFit · Landing page
+   Primeira dobra conforme PRIMEIRA DOBRA.psd (canvas 1920×1080).
+   Cores, gradientes, raios e tipografia extraídos do próprio PSD.
+   ============================================================ */
+
+:root{
+  --wf-void:#00060E;
+  --wf-blue:#0071E5;            /* texto dos botões primários */
+  --wf-white:#FFFFFF;
+  --wf-body:#C5DBF9;            /* parágrafo da hero */
+  --wf-eyebrow:#8AC0FF;
+  --wf-ghost:#9FC8FF;           /* botão secundário */
+
+  /* Gradiente da palavra-chave da headline (camada de recorte do PSD) */
+  --wf-grad-key:linear-gradient(90deg,
+      #C6D9FC 0%, #AFCAFA 10%, #79ADFA 26%,
+      #2C8BF9 42%, #0B7FEF 52%, #0A5CCF 76%, #0A3FAD 100%);
+
+  /* Pílulas — valores lidos do PSD.
+     Preenchimento: gradiente a 6° (PS) = 84deg (CSS), opacidade 50,2% → 36,1%.
+     Borda: 0,5px em gradiente a 95° (PS) = -5deg (CSS), branco embaixo → transparente em cima. */
+  --wf-pill-fill:linear-gradient(84deg,
+      rgba(25,58,126,.502) 0%, rgba(22,39,57,.432) 49.76%, rgba(26,61,132,.361) 100%);
+  --wf-pill-fill-ghost:linear-gradient(90deg,
+      rgba(6,75,188,.259) 0%, rgba(18,36,62,.329) 49.76%, rgba(6,76,189,.400) 100%);
+  --wf-pill-edge:linear-gradient(-5deg, #F9F9F9 0%, rgba(2,21,49,0) 100%);
+
+  /* Acento. Vem do tokens.css da propria Compuwise (--cw-ciano / --cw-azul-claro),
+     nao de uma escolha solta. Entra so' onde a pagina precisa dizer "este e' o
+     ganho": o depois do comparador, os checks das listas, o desconto do plano e
+     o ponto do olho de secao. Fora disso a pagina continua azul. */
+  --wf-acento:#00CDD5;
+  --wf-acento-2:#35C6FF;
+  --wf-acento-escuro:#06707A;
+
+  --wf-font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  --wf-gutter:5.625%;           /* 108 de 1920 */
+  --wf-ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px;-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--wf-void);color:var(--wf-white);
+  font-family:var(--wf-font);font-weight:400;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+img{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--wf-eyebrow);outline-offset:4px;border-radius:4px}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ============================================================
+   PÍLULAS
+   No PSD o traço de 0,5px é um ANEL, e o preenchimento é separado.
+   Pintar o gradiente do traço no border-box por baixo de um
+   preenchimento semitransparente faria o branco vazar pela pílula
+   inteira e deixá-la leitosa — por isso o anel é recortado por
+   máscara, e só ele recebe o gradiente da borda.
+   ============================================================ */
+
+.pill{
+  position:relative;
+  border-radius:31px;                 /* raio do PSD */
+}
+.pill::after{
+  content:'';
+  position:absolute;inset:0;
+  border-radius:inherit;
+  padding:.5px;                       /* espessura do traço no PSD */
+  background:var(--wf-pill-edge);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+          mask-composite:exclude;
+  pointer-events:none;
+}
+.pill--eyebrow{background-image:var(--wf-pill-fill)}
+.pill--ghost{background-image:var(--wf-pill-fill-ghost)}
+.pill--solid{background-color:#fff}
+
+/* ============================================================
+   CABEÇALHO
+   PSD: marca x=108 y=29 · nav 842→1477 · botão 1534→1850 (316×51)
+   ============================================================ */
+
+/* Vidro sempre ligado, não só depois de rolar. No topo é mais leve;
+   ao rolar fecha um pouco para o texto continuar legível sobre a foto. */
+.site-header{
+  position:fixed;inset:0 0 auto;z-index:60;
+  padding-block:clamp(11px,1.25vw,24px);
+  background-color:rgba(4,16,34,.38);
+  /* O brilho de topo é o que dá sensação de vidro em vez de fumê.
+     Vai no próprio background para ficar atrás do conteúdo. */
+  background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 62%);
+  backdrop-filter:blur(22px) saturate(165%);
+  -webkit-backdrop-filter:blur(22px) saturate(165%);
+  /* Sem fio na base enquanto está no topo: ali o vidro encosta direto no
+     fundo e qualquer linha de 1px vira um filete visível. O fio só entra
+     quando há conteúdo passando por baixo. */
+  box-shadow:0 8px 26px rgba(0,6,14,.18);
+  transition:background-color .4s var(--wf-ease),backdrop-filter .4s var(--wf-ease),box-shadow .4s var(--wf-ease);
+}
+.site-header.is-stuck{
+  background-color:rgba(1,10,24,.66);
+  backdrop-filter:blur(30px) saturate(180%);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:inset 0 -1px 0 rgba(138,192,255,.17), 0 18px 46px rgba(0,6,14,.5);
+}
+.header-inner{
+  display:flex;align-items:center;gap:clamp(16px,2vw,40px);
+  padding-inline:var(--wf-gutter) 3.65%;
+}
+
+/* Marca: símbolo + "compuwise" vêm da imagem; "| WiseFit" é texto vivo, como no PSD */
+.brand{flex:0 0 auto;display:flex;align-items:center;gap:clamp(8px,.83vw,16px)}
+.brand img{width:clamp(126px,10.63vw,204px);height:auto}
+.brand span{
+  font-weight:300;
+  font-size:clamp(.8125rem,1.09vw,1.3125rem);
+  letter-spacing:.025em;
+  color:#fff;white-space:nowrap;
+}
+.brand span::before{content:'|';opacity:.5;margin-right:.45em;font-weight:300}
+
+.site-nav{margin-left:auto;display:flex;align-items:center;gap:clamp(18px,2.45vw,47px)}
+.site-nav .btn--header{margin-left:clamp(6px,.63vw,12px)}
+.site-nav a:not(.btn){
+  font-weight:300;font-size:clamp(.75rem,1vw,1.1875rem);
+  color:rgba(255,255,255,.82);letter-spacing:-.005em;white-space:nowrap;
+  transition:color .25s var(--wf-ease);
+}
+.site-nav a:not(.btn):hover{color:#fff}
+
+/* ---- Botões ---- */
+.btn{
+  display:inline-flex;align-items:center;white-space:nowrap;
+  transition:transform .3s var(--wf-ease),box-shadow .3s var(--wf-ease),filter .3s var(--wf-ease);
+}
+.btn:hover{transform:translateY(-2px)}
+.btn__icon{flex:0 0 auto;display:grid;place-items:center;border-radius:50%;transition:transform .3s var(--wf-ease)}
+.btn__icon svg{width:46%;height:46%;display:block}
+
+.btn--primary{color:var(--wf-blue);font-weight:700;box-shadow:0 10px 30px rgba(0,16,40,.28)}
+.btn--primary:hover{box-shadow:0 16px 40px rgba(11,127,239,.3)}
+.btn--primary .btn__icon{background:#DCEBFF;color:var(--wf-blue)}
+.btn--primary:hover .btn__icon{transform:translateX(3px)}
+
+.btn--ghost{color:var(--wf-ghost);font-weight:500}
+.btn--ghost:hover{filter:brightness(1.18)}
+.btn--ghost .btn__icon{background:rgba(190,217,255,.22);color:#CFE4FF}
+.btn--ghost:hover .btn__icon{transform:translateY(3px)}
+
+.btn--header{
+  flex:0 0 auto;gap:clamp(7px,.73vw,14px);
+  height:clamp(36px,2.19vw,42px);
+  padding-inline:clamp(13px,1.35vw,26px) clamp(4px,.36vw,7px);
+  font-size:clamp(.6875rem,.89vw,1.0625rem);letter-spacing:0;
+  border-radius:22px;
+}
+.btn--header .btn__icon{width:clamp(23px,1.41vw,27px);height:clamp(23px,1.41vw,27px)}
+
+.btn--hero{
+  gap:clamp(9px,1.56vw,30px);
+  height:clamp(46px,3.02vw,58px);
+  padding-inline:clamp(18px,1.875vw,36px) clamp(6px,.78vw,15px);
+  font-size:clamp(.875rem,1.27vw,1.5rem);letter-spacing:0;
+}
+.btn--hero .btn__icon{width:clamp(31px,1.98vw,38px);height:clamp(31px,1.98vw,38px)}
+/* O secundário tem folgas próprias no PSD: 34 à esquerda, 19 à direita */
+.btn--ghost.btn--hero{
+  padding-inline:clamp(15px,1.56vw,30px) clamp(8px,.885vw,17px);
+  gap:clamp(8px,1.3vw,25px);
+}
+
+/* CTA de secao: mesmo desenho do "ver demonstracao" da hero, um ponto
+   menor, para repetir o convite ao longo da pagina. */
+.btn--secao{
+  gap:clamp(9px,1.15vw,22px);
+  height:clamp(44px,2.71vw,52px);
+  padding-inline:clamp(16px,1.46vw,28px) clamp(6px,.63vw,12px);
+  font-size:clamp(.8125rem,1.04vw,1.25rem);letter-spacing:0;
+}
+.btn--secao .btn__icon{width:clamp(30px,1.88vw,36px);height:clamp(30px,1.88vw,36px)}
+.btn--secao.pill--ghost{
+  backdrop-filter:blur(16px) saturate(150%);
+  -webkit-backdrop-filter:blur(16px) saturate(150%);
+}
+.acoes{display:flex;flex-wrap:wrap;gap:clamp(12px,1.25vw,24px);margin-top:clamp(26px,2.4vw,46px)}
+.acoes--centro{justify-content:center}
+
+/* 44px é o mínimo de área de toque — mantém-se o alvo e alivia-se o peso visual */
+.nav-toggle{
+  display:none;flex:0 0 auto;margin-left:auto;
+  width:44px;height:44px;border-radius:11px;place-items:center;
+  box-shadow:inset 0 0 0 1px rgba(159,200,255,.18);background:rgba(104,163,232,.08);
+}
+.nav-toggle svg{width:18px;height:18px}
+.nav-toggle .icon-close{display:none}
+.nav-toggle[aria-expanded="true"] .icon-open{display:none}
+.nav-toggle[aria-expanded="true"] .icon-close{display:block}
+
+/* ============================================================
+   HERO
+   A seção ocupa a janela inteira e o fundo sangra.
+   O PALCO guarda a composição 16:9 do PSD e encolhe para caber
+   na altura disponível — assim a base nunca é cortada.
+   ============================================================ */
+
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:grid;place-items:center;
+  overflow:hidden;isolation:isolate;
+}
+.hero__stage{
+  position:relative;
+  width:min(100%, calc(100svh * 1920 / 1080));
+  aspect-ratio:1920/1080;
+}
+
+/* A base da hero derrete no mesmo tom das secoes escuras. E' o que permite a
+   faixa de vidro descer e ganhar respiro sem abrir uma emenda visivel entre
+   a foto e o que vem depois. */
+.hero::after{
+  content:'';position:absolute;left:0;right:0;bottom:0;
+  height:clamp(56px,5.73vw,110px);z-index:-1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(1,10,24,0),#010A18);
+}
+
+.hero__layer{position:absolute;height:auto;pointer-events:none;user-select:none}
+
+/* Fundo: cobre a seção inteira, não só o palco.
+   Ancorado no TOPO: o PSD traz uma faixa escura nos primeiros ~95px que
+   fica atrás do cabeçalho. Com recorte centralizado essa faixa é cortada
+   e a borda dela cai no meio do cabeçalho. */
+.hero__bg{inset:0;width:100%;height:100%;object-fit:cover;object-position:center top;z-index:-5}
+
+/* Lens flare — no PSD são duas camadas em SCREEN.
+   O arquivo já traz as duas combinadas; aqui só o modo de mesclagem.
+   Sem o screen, o preto do arquivo vira uma faixa dura sobre o fundo. */
+.hero__flare{
+  left:50%;bottom:0;width:100vw;transform:translateX(-50%);
+  mix-blend-mode:screen;z-index:-2;
+}
+/* Brilho inferior esquerdo — PSD 454×314 encostado na base.
+   Fica preso à SEÇÃO, não ao palco: o arquivo é um recorte do canvas e
+   tem corte reto à esquerda e embaixo. Preso ao palco, quando ele é
+   estreitado pela altura da janela, esse corte sai da borda da tela e
+   vira um degrau visível no canto. */
+.hero__glow{left:0;bottom:0;width:23.65%;z-index:-3}
+/* Vulto desfocado atrás do eyebrow — PSD 273×335 em (1103,111), opacidade 62% */
+.hero__figure{left:57.45%;top:10.28%;width:14.22%;opacity:.62;z-index:-4}
+
+/* ---- Fotos: a prova visual ---- */
+.hero__shot{
+  position:absolute;margin:0;z-index:1;
+  filter:drop-shadow(0 30px 60px rgba(0,8,22,.5));
+  will-change:transform;
+}
+.hero__shot--peca{left:5.625%;top:21.94%;width:18.02%;opacity:.87}
+.hero__shot--modelo{left:75.26%;top:33.15%;width:21.77%}
+.hero__shot img{width:100%;height:auto}
+
+/* ---- Coluna central ---- */
+.hero__content{
+  position:absolute;left:0;right:0;top:20.28%;
+  z-index:2;
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;padding-inline:var(--wf-gutter);
+}
+
+/* Eyebrow — PSD 443×67, texto Inter Regular 22px #8AC0FF */
+.hero__eyebrow{
+  margin:0;
+  display:inline-flex;align-items:center;justify-content:center;
+  height:clamp(44px,3.49vw,67px);
+  padding-inline:clamp(22px,2.11vw,40.5px);
+  color:var(--wf-eyebrow);
+  font-size:clamp(.75rem,1.146vw,1.375rem);
+  font-weight:400;letter-spacing:0;
+}
+
+/* Headline — PSD Inter 89px, entrelinha 117px, 3 linhas */
+.hero__title{
+  margin:clamp(14px,1.82vw,35px) 0 0;
+  max-width:44.7vw;
+  font-size:clamp(2.125rem,4.64vw,5.5625rem);
+  font-weight:400;line-height:1.31;letter-spacing:-.035em;
+  text-wrap:balance;
+}
+.hero__title .key{
+  font-weight:900;
+  background:var(--wf-grad-key);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+}
+
+/* Parágrafo — PSD 780 de largura, Inter Medium 23px, justificado */
+.hero__lead{
+  margin:clamp(10px,1.02vw,20px) 0 0;
+  max-width:40.63vw;
+  font-size:clamp(.875rem,1.2vw,1.4375rem);
+  font-weight:500;line-height:1.3;letter-spacing:-.005em;
+  color:var(--wf-body);
+  text-align:justify;text-align-last:center;
+}
+
+.hero__actions{
+  margin-top:clamp(26px,4.79vw,92px);
+  display:flex;flex-wrap:wrap;justify-content:center;
+  gap:clamp(10px,1.15vw,22px);
+}
+
+/* ============================================================
+   MOVIMENTO
+   O estado NORMAL de todo elemento é o visível. A entrada é tocada
+   pela Web Animations API sobre esse estado, nunca por baixo dele:
+   sem JS, com JS falhando ou com animação estrangulada, o conteúdo
+   aparece do mesmo jeito. Nada aqui pode deixar a dobra em branco.
+
+   A entrada usa `translate`; o paralaxe usa `transform`. São
+   propriedades distintas, então uma não sobrescreve a outra.
+   ============================================================ */
+.hero__shot{
+  transform:translate3d(var(--px,0px),var(--py,0px),0);
+  transition:transform .5s cubic-bezier(.17,.67,.32,1);
+}
+.hero.is-tracking .hero__shot{transition:transform .14s linear}
+
+@media (prefers-reduced-motion:reduce){
+  .hero__shot{transform:none;transition:none}
+}
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+@media (max-width:1400px){
+  .hero__title{max-width:56%}
+  .hero__lead{max-width:50%}
+  .hero__shot--peca{width:17%;left:3.5%}
+  .hero__shot--modelo{width:20.5%;left:77%}
+}
+@media (max-width:1200px){
+  .hero__title{max-width:50%}
+  .hero__lead{max-width:46%}
+  .hero__shot--peca{width:15.5%;left:2.5%}
+  .hero__shot--modelo{width:18.5%;left:79%}
+}
+
+@media (max-width:1100px){
+  .site-nav{display:none}
+  .nav-toggle{display:grid}
+  .btn--header{display:none}
+  .site-nav.is-open{
+    display:flex;flex-direction:column;align-items:stretch;
+    position:absolute;inset:100% 4% auto;margin:12px 0 0;padding:22px;
+    border-radius:20px;background:rgba(2,18,38,.96);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    box-shadow:inset 0 0 0 1px rgba(159,200,255,.2),0 28px 60px rgba(0,6,14,.6);
+    gap:4px;
+  }
+  .site-nav.is-open a{font-size:1rem;padding:12px 6px;border-bottom:1px solid rgba(159,200,255,.12)}
+  .site-nav.is-open a:last-of-type{border-bottom:0}
+  .site-nav.is-open .btn--header{
+    display:inline-flex;justify-content:space-between;
+    margin-top:14px;height:50px;font-size:.9375rem;padding-inline:20px 6px;
+  }
+  .site-nav.is-open .btn--header .btn__icon{width:34px;height:34px}
+}
+
+/* Tablet / celular — a dobra vira fluxo vertical e as fotos descem,
+   lado a lado, para o antes/depois continuar sendo a primeira coisa que se vê. */
+@media (max-width:900px){
+  .hero{display:block;min-height:100svh}
+  .hero__stage{
+    width:100%;aspect-ratio:auto;
+    display:flex;flex-direction:column;align-items:center;
+    padding-block:128px 0;
+  }
+  .hero__content{position:static;width:100%;padding-inline:24px}
+  .hero__figure{left:52%;top:5%;width:30%;opacity:.4}
+  .hero__glow{width:62%}
+  .hero__flare{width:160vw}
+
+  .hero__eyebrow{height:46px;font-size:.8125rem;padding-inline:20px}
+  .hero__title{
+    max-width:17ch;margin-top:22px;
+    font-size:clamp(2.125rem,8.6vw,3.25rem);line-height:1.18;
+  }
+  .hero__lead{
+    max-width:46ch;margin-top:18px;
+    font-size:clamp(.9375rem,3.7vw,1.0625rem);line-height:1.6;
+    text-align:center;text-align-last:center;
+  }
+
+  /* CTAs lado a lado */
+  .hero__actions{
+    margin-top:28px;width:100%;max-width:440px;
+    flex-wrap:nowrap;gap:10px;
+  }
+  .btn--hero{
+    flex:1 1 0;min-width:0;justify-content:center;
+    height:50px;font-size:clamp(.75rem,3vw,.9375rem);
+    padding-inline:clamp(10px,2.8vw,15px);
+    gap:clamp(6px,1.7vw,9px);
+  }
+  .btn--hero .btn__icon{width:28px;height:28px}
+
+  /* Antes/depois em par, encostado na base da dobra */
+  .hero__shots{
+    display:grid;grid-template-columns:1fr 1fr;align-items:end;
+    gap:14px;width:calc(100% - 48px);max-width:480px;margin-top:44px;
+  }
+  /* no celular o paralaxe nao se aplica: as fotos voltam ao fluxo */
+  .hero__shot{position:static;width:auto!important;left:auto;top:auto;transform:none}
+  .hero__shot--peca{opacity:.94}
+}
+
+@media (max-width:560px){
+  .hero__stage{padding-block:114px 0}
+  .hero__shots{gap:10px;margin-top:36px}
+  .brand img{width:124px}
+  .brand span{font-size:.8125rem}
+}
+
+/* Em telas estreitas os dois CTAs lado a lado não cabem com o ícone:
+   a seta é decorativa e sai, a copy aprovada fica inteira. */
+@media (max-width:430px){
+  .btn--hero .btn__icon{display:none}
+  .btn--hero,
+  .btn--ghost.btn--hero{
+    gap:0;padding-inline:12px;
+    font-size:clamp(.6875rem,3.15vw,.8125rem);
+    justify-content:center;text-align:center;
+  }
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ============================================================
+   ENTRADA NO SCROLL
+   O estado VISIVEL e' o padrao. A classe .tem-reveal (posta por um
+   script no <head>, antes da primeira pintura) e' que esconde. Se o
+   observador nao disparar, um vigia tira a classe e a pagina inteira
+   aparece — nunca fica invisivel.
+   ============================================================ */
+.tem-reveal [data-sobe]{
+  opacity:0;transform:translateY(28px);
+  transition:opacity .8s var(--wf-ease),transform .8s var(--wf-ease);
+  transition-delay:var(--atraso,0ms);
+}
+.tem-reveal [data-sobe].visivel{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .tem-reveal [data-sobe]{opacity:1;transform:none;transition:none}
+}
+
+/* ============================================================
+   BRILHO QUE SEGUE O PONTEIRO
+   Um halo radial atras do conteudo do cartao, ancorado na posicao do
+   mouse (--mx/--my, escritas pelo script). Sem o ponteiro em cima ele
+   fica em opacidade zero e nao custa nada.
+   ============================================================ */
+.brilho{position:relative;isolation:isolate}
+.brilho::before{
+  content:'';position:absolute;inset:0;border-radius:inherit;z-index:-1;
+  background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),
+             rgba(53,198,255,.2),rgba(53,198,255,0) 68%);
+  opacity:0;transition:opacity .45s var(--wf-ease);pointer-events:none;
+}
+.brilho:hover::before,.brilho:focus-within::before{opacity:1}
+.secao--clara .brilho::before,.secao--nevoa .brilho::before{
+  background:radial-gradient(380px circle at var(--mx,50%) var(--my,0%),
+             rgba(11,127,239,.13),rgba(11,127,239,0) 68%);
+}
+@media (prefers-reduced-motion:reduce){ .brilho::before{display:none} }
+
+/* ============================================================
+   COSTURA — o flare que divide duas dobras escuras
+   Mesmo arquivo da primeira dobra, em SCREEN: a emenda deixa de ser
+   um corte e vira uma passagem de luz.
+   ============================================================ */
+.costura{position:relative;height:0;z-index:3;pointer-events:none}
+/* NADA de mix-blend-mode aqui. `.costura` tem position+z-index, o que cria
+   um contexto de empilhamento proprio — e blend so' mistura com o que esta'
+   DENTRO do contexto. Como a costura tem altura zero, nao havia fundo com
+   que misturar: o screen era anulado e o retangulo pintava preto opaco.
+   (Na primeira dobra funciona porque o flare mora dentro da .hero, que tem
+   fundo.) Aqui a transparencia e' de verdade: `divisor-flare.webp` e' RGBA,
+   com a intensidade do feixe no canal ALFA e zero absoluto em volta.
+   Gravado sem perda — webp lossy sujaria o alfa e a faixa voltaria. */
+.costura::before,.costura::after{
+  content:'';position:absolute;left:50%;
+  width:min(100vw,2400px);aspect-ratio:1920/97;
+  background:url('assets/divisor-flare.webp') center center / 100% 100% no-repeat;
+}
+.costura::before{bottom:0;transform:translateX(-50%)}                /* sobe a partir da emenda */
+.costura::after{top:0;transform:translateX(-50%) scaleY(-1)}         /* espelho, desce */
+@media (max-width:900px){
+  .costura::before,.costura::after{width:150vw;opacity:.85}
+}
+
+/* ============================================================
+   SEÇÕES
+   Layout na linguagem da referência (Zouti): manchetes grandes
+   centradas, grades de cartões, mocks de produto, números como
+   âncora e faixas de prova. O conteúdo é o do protótipo aprovado.
+   A identidade é a da primeira dobra: navy, vidro, pílulas.
+   ============================================================ */
+
+:root{
+  --wf-ink:#02142B;
+  --wf-ink-2:#4B678E;
+  --wf-paper:#FFFFFF;
+  --wf-paper-2:#F1F6FD;
+  --wf-linha:#DBE7F7;
+}
+
+.secao{position:relative;padding-block:clamp(62px,7.3vw,140px)}
+.envelope{width:100%;max-width:1920px;margin-inline:auto;padding-inline:var(--wf-gutter)}
+.secao--clara{background:var(--wf-paper);color:var(--wf-ink)}
+.secao--nevoa{background:var(--wf-paper-2);color:var(--wf-ink)}
+.secao--escura{background:#010A18}
+.secao--escura::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(130% 78% at 50% 0%,rgba(10,70,170,.17),transparent 72%);
+}
+.secao--escura > *{position:relative}
+
+/* ---- cabeça de seção ---- */
+.cabeca{max-width:min(100%,60rem);margin-inline:auto;text-align:center}
+.cabeca--esq{margin-inline:0;text-align:left}
+.olho{
+  display:inline-flex;align-items:center;gap:.6em;
+  padding:.55em 1.1em;border-radius:999px;
+  font-size:clamp(.625rem,.73vw,.875rem);
+  font-weight:600;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--wf-eyebrow);
+  background-image:var(--wf-pill-fill);
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.2);
+}
+.olho::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--wf-acento);box-shadow:0 0 10px rgba(0,205,213,.7)}
+.secao--clara .olho,.secao--nevoa .olho{
+  color:#0B57C9;background-image:none;background-color:#EAF2FE;
+  box-shadow:inset 0 0 0 1px #CFE2FA;
+}
+.cabeca h2{
+  margin:clamp(14px,1.25vw,24px) 0 0;
+  font-size:clamp(1.75rem,3.33vw,4rem);
+  font-weight:400;line-height:1.14;letter-spacing:-.04em;text-wrap:balance;
+}
+.cabeca h2 b{font-weight:900}
+.cabeca h2 .key{
+  font-weight:900;background:var(--wf-grad-key);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+}
+.secao--clara .cabeca h2 .key,.secao--nevoa .cabeca h2 .key{
+  background:linear-gradient(90deg,#0B7FEF,#0A3FAD);
+  -webkit-background-clip:text;background-clip:text;
+}
+.cabeca p{
+  margin:clamp(14px,1.15vw,22px) auto 0;
+  max-width:min(100%,46rem);
+  font-size:clamp(.9375rem,1.09vw,1.3125rem);
+  line-height:1.65;color:var(--wf-body);
+}
+.cabeca--esq p{margin-inline:0}
+.secao--clara .cabeca p,.secao--nevoa .cabeca p{color:var(--wf-ink-2)}
+
+/* ============================================================
+   FAIXA DE PROVA — vidro de ponta a ponta
+   Desceu para fora da primeira dobra (antes subia por cima e quase
+   encostava nos CTAs) e agora sangra nas duas pontas: com caixa
+   centrada sobravam dois cortes escuros nos cantos da hero.
+   ============================================================ */
+.prova{position:relative;z-index:2;background:#010A18;padding-top:clamp(20px,1.98vw,38px)}
+.prova__caixa{
+  display:flex;align-items:center;gap:clamp(18px,2.4vw,46px);
+  padding:clamp(18px,1.56vw,30px) var(--wf-gutter);
+  background-color:rgba(8,26,54,.55);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 58%);
+  backdrop-filter:blur(26px) saturate(170%);
+  -webkit-backdrop-filter:blur(26px) saturate(170%);
+  box-shadow:inset 0 1px 0 rgba(138,192,255,.17),
+             inset 0 -1px 0 rgba(138,192,255,.1),
+             0 26px 60px rgba(0,8,22,.4);
+}
+.prova__marca{display:flex;align-items:center;gap:clamp(12px,1.15vw,22px);flex:0 0 auto}
+.prova__marca img{width:clamp(118px,9.38vw,180px);height:auto}
+.prova__marca span{
+  padding-left:clamp(12px,1.15vw,22px);
+  border-left:1px solid rgba(138,192,255,.28);
+  font-size:clamp(.6875rem,.78vw,.9375rem);line-height:1.45;
+  color:var(--wf-body);max-width:16ch;
+}
+
+/* Carrossel. A fita leva a lista duas vezes e anda -50%: como o
+   espaco entre marcas e' margin (e nao gap), metade da fita e'
+   exatamente uma copia, e a volta nao tem salto. */
+.prova__marcas{
+  flex:1 1 auto;min-width:0;overflow:hidden;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 88%,transparent 100%);
+          mask-image:linear-gradient(90deg,transparent 0,#000 9%,#000 88%,transparent 100%);
+}
+.prova__fita{
+  display:flex;align-items:center;width:max-content;
+  animation:correFita 38s linear infinite;
+}
+.prova__marcas:hover .prova__fita{animation-play-state:paused}
+.prova__fita img{
+  flex:0 0 auto;
+  width:clamp(62px,5.73vw,110px);height:auto;
+  margin-right:clamp(30px,3.65vw,70px);
+  opacity:.6;filter:saturate(0);
+  transition:opacity .3s var(--wf-ease),filter .3s var(--wf-ease),transform .3s var(--wf-ease);
+}
+.prova__fita img:hover{opacity:1;filter:none;transform:translateY(-3px)}
+@keyframes correFita{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){
+  .prova__fita{animation:none}
+  .prova__marcas{-webkit-mask-image:none;mask-image:none}
+}
+
+/* ============================================================
+   ANTES / DEPOIS ARRASTÁVEL
+   ============================================================ */
+.revelar{display:grid;grid-template-columns:1fr minmax(0,540px);gap:clamp(30px,4.2vw,80px);align-items:center}
+.comparar{
+  position:relative;--corte:50%;
+  width:100%;                      /* obrigatorio: filhos absolutos nao dao largura */
+  border-radius:clamp(16px,1.25vw,24px);
+  overflow:hidden;isolation:isolate;
+  aspect-ratio:1024/1536;
+  cursor:ew-resize;touch-action:pan-y;user-select:none;
+  box-shadow:0 34px 70px rgba(0,8,22,.55),inset 0 0 0 1px rgba(138,192,255,.22);
+}
+.comparar img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;pointer-events:none;
+}
+.comparar__depois{clip-path:inset(0 0 0 var(--corte))}
+.comparar__fio{
+  position:absolute;top:0;bottom:0;left:var(--corte);
+  width:2px;background:rgba(255,255,255,.9);
+  transform:translateX(-50%);z-index:3;pointer-events:none;
+  box-shadow:0 0 18px rgba(0,0,0,.35);
+}
+.comparar__pega{
+  position:absolute;top:50%;left:var(--corte);z-index:4;
+  width:clamp(44px,3.13vw,60px);height:clamp(44px,3.13vw,60px);
+  transform:translate(-50%,-50%);
+  display:grid;place-items:center;border-radius:50%;
+  background:rgba(255,255,255,.95);color:#0A3FAD;
+  box-shadow:0 10px 30px rgba(0,8,22,.45);
+  pointer-events:none;
+}
+.comparar__pega svg{width:48%;height:48%}
+.comparar__rotulo{
+  position:absolute;bottom:clamp(12px,1.04vw,20px);z-index:3;
+  padding:.5em .9em;border-radius:999px;
+  font-size:clamp(.625rem,.73vw,.875rem);font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(4,16,34,.72);color:#DCEAFB;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.26);
+  pointer-events:none;transition:opacity .3s var(--wf-ease);
+}
+.comparar__rotulo--esq{left:clamp(12px,1.04vw,20px)}
+.comparar__rotulo--dir{
+  right:clamp(12px,1.04vw,20px);
+  background:rgba(0,205,213,.16);color:#9FF2F7;
+  box-shadow:inset 0 0 0 1px rgba(0,205,213,.5);
+}
+.comparar__dica{
+  position:absolute;top:clamp(12px,1.04vw,20px);left:50%;z-index:4;
+  transform:translateX(-50%);
+  padding:.55em 1em;border-radius:999px;white-space:nowrap;
+  font-size:clamp(.625rem,.73vw,.875rem);font-weight:600;
+  background:rgba(4,16,34,.72);color:#DCEAFB;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.26);
+  pointer-events:none;transition:opacity .45s var(--wf-ease);
+}
+.comparar.tocou .comparar__dica{opacity:0}
+.revelar__pontos{margin:clamp(24px,2.08vw,40px) 0 0;padding:0;list-style:none;display:grid;gap:clamp(12px,1.04vw,20px)}
+.revelar__pontos li{
+  display:flex;gap:.9em;align-items:flex-start;
+  font-size:clamp(.875rem,1.04vw,1.25rem);line-height:1.6;color:var(--wf-body);
+}
+.revelar__pontos svg{flex:0 0 auto;width:1.35em;height:1.35em;margin-top:.1em;color:var(--wf-acento)}
+
+/* ============================================================
+   NÚMEROS / BENEFÍCIOS
+   ============================================================ */
+.painel-grande{
+  margin-top:clamp(34px,3.65vw,70px);
+  display:grid;grid-template-columns:1.34fr .66fr;
+  gap:clamp(14px,1.25vw,24px);
+}
+.bloco{
+  position:relative;overflow:hidden;
+  padding:clamp(22px,2.08vw,40px);
+  border-radius:clamp(18px,1.35vw,26px);
+  background:linear-gradient(165deg,rgba(18,52,112,.42),rgba(6,20,46,.3));
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.16);
+  transition:transform .4s var(--wf-ease),box-shadow .4s var(--wf-ease);
+}
+.bloco:hover{transform:translateY(-5px);box-shadow:inset 0 0 0 1px rgba(138,192,255,.34),0 26px 54px rgba(0,8,22,.45)}
+/* O cartao grande deitou: texto a esquerda, mock a direita. Em pe' ele
+   esticava a coluna toda e os dois pequenos ao lado viravam quadrados
+   gigantes com meia duzia de palavras dentro. */
+.bloco--mock{display:grid;grid-template-columns:1fr .76fr;gap:clamp(20px,2.08vw,40px);align-items:center}
+.bloco h3{
+  margin:0;font-size:clamp(1.125rem,1.46vw,1.75rem);
+  font-weight:700;letter-spacing:-.03em;line-height:1.25;
+}
+.bloco p{margin:.65em 0 0;font-size:clamp(.875rem,.99vw,1.1875rem);line-height:1.65;color:var(--wf-body)}
+.bloco__mock{
+  border-radius:clamp(12px,.94vw,18px);overflow:hidden;aspect-ratio:4/5;
+  box-shadow:0 20px 44px rgba(0,8,22,.4),inset 0 0 0 1px rgba(138,192,255,.18);
+}
+.bloco__mock img{
+  width:100%;height:100%;object-fit:cover;object-position:center center;display:block;
+  transition:transform .6s var(--wf-ease);
+}
+.bloco--mock:hover .bloco__mock img{transform:scale(1.05)}
+.mini{display:grid;gap:clamp(14px,1.25vw,24px)}
+.mini .bloco{padding:clamp(20px,1.77vw,34px);display:flex;flex-direction:column;justify-content:center}
+.icone{
+  width:clamp(38px,2.6vw,50px);height:clamp(38px,2.6vw,50px);
+  display:grid;place-items:center;border-radius:clamp(11px,.83vw,16px);
+  background:linear-gradient(140deg,#0B7FEF,#0A3FAD);color:#fff;
+  box-shadow:0 12px 26px rgba(11,96,220,.28);margin-bottom:clamp(14px,1.15vw,22px);
+}
+.icone svg{width:52%;height:52%}
+
+/* ============================================================
+   VÍDEO — texto a esquerda, player a direita, num painel so'
+   ============================================================ */
+.video-painel{
+  display:grid;grid-template-columns:.86fr 1.14fr;align-items:stretch;
+  border-radius:clamp(18px,1.46vw,28px);overflow:hidden;
+  background:linear-gradient(150deg,rgba(18,52,112,.46),rgba(4,14,34,.6));
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.18),0 36px 80px rgba(0,8,22,.5);
+}
+.video-painel__texto{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(26px,2.92vw,56px);
+}
+.video-painel__texto .olho{align-self:flex-start}
+.video-painel__texto h2{
+  margin:clamp(14px,1.25vw,24px) 0 0;
+  font-size:clamp(1.5rem,2.4vw,2.875rem);
+  font-weight:400;line-height:1.14;letter-spacing:-.04em;text-wrap:balance;
+}
+.video-painel__texto h2 .key{
+  font-weight:900;background:var(--wf-grad-key);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+}
+.video-painel__texto > p{
+  margin:clamp(12px,1.04vw,20px) 0 0;
+  font-size:clamp(.9375rem,1.09vw,1.3125rem);line-height:1.65;color:var(--wf-body);
+}
+.video-painel__texto .acoes{margin-top:clamp(20px,1.88vw,36px)}
+
+.video{
+  position:relative;overflow:hidden;
+  min-height:clamp(250px,27vw,520px);
+  background:linear-gradient(160deg,#07203f,#020C1C);
+  box-shadow:inset 1px 0 0 rgba(138,192,255,.14);
+  display:grid;place-items:center;
+}
+.video video,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.video__vazio{text-align:center;padding:clamp(20px,2.08vw,40px);max-width:32rem}
+.video__play{
+  width:clamp(62px,4.69vw,90px);height:clamp(62px,4.69vw,90px);
+  margin:0 auto clamp(16px,1.46vw,28px);
+  display:grid;place-items:center;border-radius:50%;
+  background:rgba(255,255,255,.1);color:#fff;
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.3);
+  transition:transform .45s var(--wf-ease),background-color .45s var(--wf-ease),box-shadow .45s var(--wf-ease);
+}
+.video:hover .video__play{
+  transform:scale(1.08);background:rgba(255,255,255,.17);
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.55),0 18px 42px rgba(0,120,255,.3);
+}
+.video__play svg{width:38%;height:38%;margin-left:8%}
+.video__vazio b{display:block;font-size:clamp(1rem,1.25vw,1.5rem);font-weight:700;letter-spacing:-.025em}
+.video__vazio span{display:block;margin-top:.6em;font-size:clamp(.8125rem,.94vw,1.125rem);line-height:1.6;color:rgba(197,219,249,.68)}
+
+/* ============================================================
+   PASSOS
+   ============================================================ */
+.trilho{position:relative;margin-top:clamp(34px,3.65vw,70px)}
+.trilho::before{
+  content:'';position:absolute;top:clamp(26px,2.08vw,40px);left:12%;right:12%;height:2px;
+  background:linear-gradient(90deg,transparent,#BBD6F6 18%,#BBD6F6 82%,transparent);
+}
+/* a linha se desenha e os numeros entram em sequencia quando a dobra chega */
+.tem-reveal .trilho::before{transform:scaleX(0);transform-origin:left center;transition:transform 1.25s var(--wf-ease) .1s}
+.tem-reveal .trilho.visivel::before{transform:scaleX(1)}
+.tem-reveal .etapa__n{opacity:0;transform:scale(.7);transition:opacity .6s var(--wf-ease),transform .6s cubic-bezier(.34,1.56,.64,1);transition-delay:var(--atraso,0ms)}
+.tem-reveal .trilho.visivel .etapa__n{opacity:1;transform:none}
+.trilho .etapa:nth-child(1) .etapa__n{--atraso:240ms}
+.trilho .etapa:nth-child(2) .etapa__n{--atraso:520ms}
+.trilho .etapa:nth-child(3) .etapa__n{--atraso:800ms}
+.trilho__itens{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(18px,1.88vw,36px)}
+.etapa{text-align:center;transition:transform .4s var(--wf-ease)}
+.etapa:hover{transform:translateY(-6px)}
+.etapa__n{
+  width:clamp(52px,4.17vw,80px);height:clamp(52px,4.17vw,80px);
+  margin:0 auto clamp(18px,1.56vw,30px);
+  display:grid;place-items:center;border-radius:50%;
+  background:#fff;color:#0A3FAD;
+  font-size:clamp(1.0625rem,1.35vw,1.625rem);font-weight:900;letter-spacing:-.03em;
+  box-shadow:inset 0 0 0 2px #BBD6F6,0 14px 30px rgba(10,46,110,.12);
+}
+/* o acento so' aparece no passo sob o ponteiro */
+.etapa:hover .etapa__n{color:var(--wf-acento-escuro);box-shadow:inset 0 0 0 2px var(--wf-acento),0 18px 38px rgba(0,205,213,.26)}
+.etapa h3{margin:0;font-size:clamp(1.0625rem,1.25vw,1.5rem);font-weight:700;letter-spacing:-.03em}
+.etapa p{
+  margin:.7em auto 0;max-width:30ch;
+  font-size:clamp(.875rem,.94vw,1.125rem);line-height:1.65;color:var(--wf-ink-2);
+}
+
+/* ============================================================
+   APLICAÇÕES — catálogo (comparador) + dois canais
+   ============================================================ */
+.aplic{
+  display:grid;grid-template-columns:minmax(0,440px) 1fr;
+  gap:clamp(16px,1.88vw,36px);align-items:start;
+  margin-top:clamp(34px,3.65vw,70px);
+}
+.aplic__catalogo{margin:0}
+.comparar--grade{aspect-ratio:940/1670}
+.aplic__catalogo figcaption{
+  margin-top:clamp(12px,1.04vw,20px);
+  font-size:clamp(.8125rem,.94vw,1.125rem);line-height:1.65;color:var(--wf-body);
+}
+.aplic__lado{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.25vw,24px);align-items:start}
+.uso{
+  overflow:hidden;border-radius:clamp(18px,1.35vw,26px);
+  background:linear-gradient(170deg,rgba(18,52,112,.4),rgba(6,20,46,.3));
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.16);
+  transition:transform .35s var(--wf-ease),box-shadow .35s var(--wf-ease);
+}
+.uso:hover{transform:translateY(-6px);box-shadow:inset 0 0 0 1px rgba(138,192,255,.32),0 26px 54px rgba(0,8,22,.45)}
+.uso__quadro{position:relative;overflow:hidden;background:#061730;aspect-ratio:4/5}
+.uso__quadro img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s var(--wf-ease)}
+.uso:hover .uso__quadro img{transform:scale(1.04)}
+.uso__sel{
+  position:absolute;top:clamp(10px,.83vw,16px);left:clamp(10px,.83vw,16px);z-index:2;
+  padding:.45em .85em;border-radius:999px;
+  font-size:clamp(.5625rem,.63vw,.75rem);font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  background:rgba(4,16,34,.7);color:#DCEAFB;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.26);
+}
+.uso__texto{padding:clamp(18px,1.56vw,30px)}
+.uso__texto h3{margin:0;font-size:clamp(1rem,1.15vw,1.375rem);font-weight:700;letter-spacing:-.025em}
+.uso__texto p{margin:.6em 0 0;font-size:clamp(.8125rem,.94vw,1.125rem);line-height:1.65;color:var(--wf-body)}
+
+/* ============================================================
+   1997 — clean
+   ============================================================ */
+.ano{text-align:center}
+.ano__num{
+  font-size:clamp(5rem,13.5vw,16rem);line-height:.88;
+  font-weight:900;letter-spacing:-.07em;
+  background:var(--wf-grad-key);
+  -webkit-background-clip:text;background-clip:text;
+  color:transparent;-webkit-text-fill-color:transparent;
+}
+.ano__linha{
+  width:min(100%,520px);height:1px;margin:clamp(26px,2.4vw,46px) auto;
+  background:linear-gradient(90deg,transparent,rgba(138,192,255,.4),transparent);
+}
+.ano p{
+  margin:0 auto;max-width:min(100%,44rem);
+  font-size:clamp(.9375rem,1.09vw,1.3125rem);line-height:1.7;color:var(--wf-body);
+}
+.ano p.ano__nota{            /* .ano p ganharia da classe sozinha */
+  margin:clamp(26px,2.4vw,46px) auto 0;max-width:min(100%,52rem);
+  font-size:clamp(.6875rem,.78vw,.9375rem);line-height:1.6;color:rgba(197,219,249,.45);
+}
+/* nesta dobra o eyebrow e' texto puro: a pilula brigaria com o clean */
+.ano .olho{
+  background-image:none;background-color:transparent;box-shadow:none;
+  padding:0;color:rgba(138,192,255,.75);
+}
+.ano .olho::before{width:4px;height:4px}
+
+/* ============================================================
+   PLANOS
+   ============================================================ */
+.periodo{
+  display:inline-flex;flex-wrap:wrap;justify-content:center;gap:4px;
+  margin:clamp(26px,2.4vw,46px) auto 0;padding:5px;border-radius:999px;
+  background:#EDF3FC;box-shadow:inset 0 0 0 1px #D5E5F8;
+}
+.periodo button{
+  padding:.65em 1.15em;border-radius:999px;white-space:nowrap;
+  font-size:clamp(.75rem,.83vw,1rem);font-weight:600;color:#3C5A80;
+  transition:background-color .25s var(--wf-ease),color .25s var(--wf-ease),box-shadow .25s var(--wf-ease);
+}
+.periodo button:hover{color:#0A3FAD}
+.periodo button[aria-pressed="true"]{
+  background:#fff;color:#0A3FAD;
+  box-shadow:0 2px 8px rgba(10,46,110,.12),inset 0 0 0 1px #CBE0F8;
+}
+.periodo em{font-style:normal;opacity:.75;font-weight:500;margin-left:.35em}
+
+.planos{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:clamp(12px,1.04vw,20px);align-items:stretch;
+  margin-top:clamp(28px,2.6vw,50px);
+}
+.plano{
+  position:relative;display:flex;flex-direction:column;
+  padding:clamp(22px,1.77vw,34px);
+  border-radius:clamp(16px,1.25vw,24px);
+  background:var(--wf-paper);
+  box-shadow:inset 0 0 0 1px var(--wf-linha);
+  transition:transform .35s var(--wf-ease),box-shadow .35s var(--wf-ease);
+}
+.plano:hover{transform:translateY(-4px);box-shadow:inset 0 0 0 1px #B9D4F5,0 22px 46px rgba(10,46,110,.1)}
+/* o destaque: maior, elevado e com moldura azul — viés de enquadramento */
+.plano--destaque{
+  background:linear-gradient(180deg,#F5FAFF,#FFFFFF 38%);
+  box-shadow:inset 0 0 0 2px #1A8CF0,0 28px 60px rgba(11,96,220,.18);
+  transform:scale(1.045);z-index:2;
+}
+.plano--destaque:hover{transform:scale(1.045) translateY(-4px)}
+.plano__selo{
+  position:absolute;top:0;left:50%;transform:translate(-50%,-50%);
+  padding:.45em 1em;border-radius:999px;white-space:nowrap;
+  background:linear-gradient(90deg,#0B7FEF,#0A3FAD);color:#fff;
+  font-size:clamp(.5625rem,.63vw,.75rem);font-weight:700;letter-spacing:.1em;text-transform:uppercase;
+  box-shadow:0 10px 24px rgba(11,96,220,.35);
+}
+.plano__nome{
+  font-size:clamp(.6875rem,.73vw,.875rem);font-weight:700;
+  letter-spacing:.12em;text-transform:uppercase;color:#6A86AC;
+}
+.plano--destaque .plano__nome{color:#0B57C9}
+.plano__cred{
+  margin:clamp(8px,.63vw,12px) 0 0;
+  font-size:clamp(1.375rem,1.88vw,2.25rem);font-weight:900;
+  letter-spacing:-.04em;line-height:1.1;color:var(--wf-ink);
+}
+.plano__preco{
+  margin:clamp(12px,1.04vw,20px) 0 0;
+  font-size:clamp(1.0625rem,1.25vw,1.5rem);font-weight:700;
+  letter-spacing:-.03em;color:#0A3FAD;
+}
+.plano__preco span{font-size:.62em;font-weight:500;color:var(--wf-ink-2);letter-spacing:0}
+.plano__cheio{
+  display:block;margin-top:.3em;font-size:clamp(.6875rem,.78vw,.9375rem);
+  color:#8198B6;text-decoration:line-through;min-height:1.3em;
+}
+.plano__unit{
+  margin:.45em 0 0;font-size:clamp(.6875rem,.78vw,.9375rem);
+  font-weight:600;color:var(--wf-ink-2);
+}
+.plano__rende{
+  margin:clamp(14px,1.15vw,22px) 0 0;padding-top:clamp(14px,1.15vw,22px);
+  border-top:1px solid var(--wf-linha);
+  font-size:clamp(.8125rem,.89vw,1.0625rem);font-weight:600;color:#21416B;line-height:1.5;
+}
+.plano__nota{
+  margin:.4em 0 0;font-size:clamp(.75rem,.83vw,1rem);
+  line-height:1.5;color:var(--wf-ink-2);
+}
+.plano__acao{margin-top:auto;padding-top:clamp(18px,1.56vw,30px)}
+.plano .btn{width:100%;justify-content:space-between}
+.btn--plano{
+  height:clamp(42px,2.71vw,52px);
+  padding-inline:clamp(14px,1.25vw,24px) clamp(5px,.42vw,8px);
+  font-size:clamp(.75rem,.89vw,1.0625rem);
+  gap:clamp(8px,.83vw,16px);border-radius:999px;
+}
+.btn--plano .btn__icon{width:clamp(28px,1.72vw,33px);height:clamp(28px,1.72vw,33px)}
+.btn--escuro{background:linear-gradient(135deg,#0B7FEF,#0A3FAD);color:#fff;font-weight:700;box-shadow:0 14px 32px rgba(11,96,220,.28)}
+.btn--escuro .btn__icon{background:rgba(255,255,255,.18);color:#fff}
+.btn--escuro:hover .btn__icon{transform:translateX(3px)}
+.btn--contorno{background:#fff;color:#0A3FAD;font-weight:700;box-shadow:inset 0 0 0 1px #BCD8F8}
+.btn--contorno:hover{box-shadow:inset 0 0 0 1px #6FB0F0,0 14px 30px rgba(11,96,220,.14)}
+.btn--contorno .btn__icon{background:#EAF2FE;color:#0A3FAD}
+.btn--contorno:hover .btn__icon{transform:translateX(3px)}
+/* Nas dobras claras o mesmo botao precisa de outro contraste: o vidro
+   azul-escuro sumiria no branco. O desenho (pilula + anel + icone) e' o
+   mesmo; muda so' o que esta' por tras. */
+.secao--clara .btn--ghost,.secao--nevoa .btn--ghost{color:#0A3FAD;font-weight:600}
+.secao--clara .pill--ghost,.secao--nevoa .pill--ghost{
+  background-image:linear-gradient(90deg,rgba(11,127,239,.11),rgba(10,63,173,.07));
+  --wf-pill-edge:linear-gradient(-5deg,#8FC0F5 0%,rgba(10,63,173,0) 100%);
+}
+.secao--clara .btn--ghost .btn__icon,.secao--nevoa .btn--ghost .btn__icon{background:#DCEBFF;color:#0A3FAD}
+.secao--clara .btn--ghost:hover,.secao--nevoa .btn--ghost:hover{filter:none;box-shadow:0 14px 32px rgba(11,96,220,.16)}
+
+/* ---- desconto do periodo, no cartao (saiu dos botoes do seletor) ---- */
+.plano__desconto{
+  display:inline-flex;align-items:center;align-self:flex-start;
+  margin-top:clamp(10px,.83vw,16px);padding:.35em .8em;border-radius:999px;
+  font-size:clamp(.625rem,.73vw,.875rem);font-weight:700;letter-spacing:.03em;
+  background:rgba(0,205,213,.14);color:var(--wf-acento-escuro);
+  box-shadow:inset 0 0 0 1px rgba(0,205,213,.42);
+}
+.plano__desconto--vazio{visibility:hidden}
+
+.planos__pontos{display:none}
+.planos__rodape{
+  margin:clamp(22px,1.98vw,38px) auto 0;text-align:center;
+  font-size:clamp(.75rem,.83vw,1rem);line-height:1.6;color:var(--wf-ink-2);
+  max-width:min(100%,46rem);
+}
+
+/* ============================================================
+   PRÉ-CHECKOUT
+   ============================================================ */
+.checkout{display:grid;grid-template-columns:1fr .92fr;gap:clamp(30px,4.2vw,80px);align-items:start}
+.checkout__lista{margin:clamp(24px,2.08vw,40px) 0 0;padding:0;list-style:none;display:grid;gap:clamp(12px,1.04vw,20px)}
+.checkout__lista li{display:flex;gap:.85em;align-items:flex-start;font-size:clamp(.875rem,.99vw,1.1875rem);line-height:1.6;color:var(--wf-body)}
+.checkout__lista svg{flex:0 0 auto;width:1.3em;height:1.3em;margin-top:.1em;color:var(--wf-acento)}
+.form{
+  padding:clamp(24px,2.19vw,42px);border-radius:clamp(18px,1.35vw,26px);
+  background:linear-gradient(170deg,rgba(18,52,112,.48),rgba(6,20,46,.42));
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.2),0 28px 60px rgba(0,8,22,.4);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.form__topo{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding-bottom:clamp(16px,1.35vw,26px);margin-bottom:clamp(16px,1.35vw,26px);
+  border-bottom:1px solid rgba(138,192,255,.18);
+}
+.form__topo b{font-size:clamp(.9375rem,1.04vw,1.25rem);font-weight:700;letter-spacing:-.02em}
+.form__plano{
+  display:inline-flex;align-items:center;gap:.5em;
+  padding:.5em .95em;border-radius:999px;
+  background:rgba(11,127,239,.2);color:#9FC8FF;
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.26);
+  font-size:clamp(.625rem,.73vw,.875rem);font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;text-align:right;
+}
+.campo{display:block;margin-bottom:clamp(12px,1.04vw,20px)}
+.campo span{display:block;margin-bottom:.5em;font-size:clamp(.75rem,.83vw,1rem);font-weight:500;color:var(--wf-body)}
+.campo input{
+  width:100%;height:clamp(46px,2.92vw,56px);padding-inline:clamp(14px,1.04vw,20px);
+  border:0;border-radius:clamp(10px,.73vw,14px);
+  background:rgba(3,14,32,.55);color:#fff;
+  font-family:inherit;font-size:clamp(.875rem,.94vw,1.125rem);
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.22);
+  transition:box-shadow .25s var(--wf-ease),background-color .25s var(--wf-ease);
+}
+.campo input::placeholder{color:rgba(197,219,249,.4)}
+.campo input:focus{outline:none;background:rgba(3,14,32,.8);box-shadow:inset 0 0 0 1.5px #35A0FF,0 0 0 4px rgba(53,160,255,.15)}
+.campo input[aria-invalid="true"]{box-shadow:inset 0 0 0 1.5px #FF7B8A}
+.campo em{display:none;margin-top:.45em;font-style:normal;font-size:clamp(.6875rem,.78vw,.9375rem);color:#FF9DA8}
+.campo input[aria-invalid="true"] ~ em{display:block}
+.form .btn{width:100%;justify-content:space-between;margin-top:clamp(8px,.73vw,14px)}
+.form__nota{margin:clamp(14px,1.15vw,22px) 0 0;font-size:clamp(.6875rem,.78vw,.9375rem);line-height:1.6;color:rgba(197,219,249,.62)}
+.form__erro{
+  display:none;margin-top:clamp(12px,1.04vw,20px);padding:.9em 1.1em;border-radius:12px;
+  background:rgba(255,90,110,.12);box-shadow:inset 0 0 0 1px rgba(255,123,138,.4);
+  font-size:clamp(.75rem,.83vw,1rem);line-height:1.55;color:#FFC2C9;
+}
+.form.tem-erro .form__erro{display:block}
+.form.enviando .btn{opacity:.6;pointer-events:none}
+.form__ok{display:none;text-align:center;padding:clamp(10px,1.04vw,20px) 0}
+.form.ok .form__ok{display:block}
+.form.ok .form__corpo{display:none}
+.form__ok .marca{
+  width:clamp(52px,3.44vw,66px);height:clamp(52px,3.44vw,66px);
+  margin:0 auto clamp(14px,1.25vw,24px);display:grid;place-items:center;border-radius:50%;
+  background:linear-gradient(140deg,#0B7FEF,#0A3FAD);color:#fff;box-shadow:0 16px 34px rgba(11,96,220,.35);
+}
+.form__ok .marca svg{width:46%;height:46%}
+.form__ok b{display:block;font-size:clamp(1.0625rem,1.25vw,1.5rem);font-weight:700;letter-spacing:-.025em}
+.form__ok p{margin:.6em 0 0;font-size:clamp(.8125rem,.94vw,1.125rem);line-height:1.6;color:var(--wf-body)}
+.form__ok code{
+  display:inline-block;margin-top:.9em;padding:.45em .8em;border-radius:8px;
+  background:rgba(3,14,32,.6);box-shadow:inset 0 0 0 1px rgba(138,192,255,.2);
+  font-size:.85em;color:#9FC8FF;
+}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.faq{max-width:900px;margin:clamp(34px,3.65vw,70px) auto 0}
+.faq details{
+  border-radius:clamp(14px,1.04vw,20px);background:var(--wf-paper);
+  box-shadow:inset 0 0 0 1px var(--wf-linha);margin-bottom:10px;overflow:hidden;
+  transition:transform .3s var(--wf-ease),box-shadow .3s var(--wf-ease);
+}
+.faq details:hover{transform:translateY(-2px);box-shadow:inset 0 0 0 1px #A9CBF0,0 14px 30px rgba(10,46,110,.09)}
+.faq details[open]{box-shadow:inset 0 0 0 1px #B9D4F5,0 14px 32px rgba(10,46,110,.08)}
+.faq summary{
+  list-style:none;cursor:pointer;position:relative;
+  padding:clamp(17px,1.35vw,26px) clamp(50px,3.4vw,66px) clamp(17px,1.35vw,26px) clamp(18px,1.46vw,28px);
+  font-size:clamp(.9375rem,1.04vw,1.25rem);font-weight:600;letter-spacing:-.02em;line-height:1.4;
+}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{
+  content:'';position:absolute;top:50%;right:clamp(18px,1.46vw,28px);
+  width:clamp(22px,1.46vw,28px);height:clamp(22px,1.46vw,28px);transform:translateY(-50%);
+  border-radius:50%;background:#EAF2FE;
+  background-image:linear-gradient(#0B57C9,#0B57C9),linear-gradient(#0B57C9,#0B57C9);
+  background-size:44% 1.5px,1.5px 44%;background-position:center,center;background-repeat:no-repeat;
+}
+.faq details[open] summary::after{background-size:44% 1.5px,0 0}
+.faq details p{
+  margin:0;padding:0 clamp(50px,3.4vw,66px) clamp(18px,1.46vw,28px) clamp(18px,1.46vw,28px);
+  font-size:clamp(.875rem,.94vw,1.125rem);line-height:1.7;color:var(--wf-ink-2);
+}
+
+/* ============================================================
+   FECHO + RODAPÉ
+   ============================================================ */
+.fecho{padding-block:clamp(50px,5.2vw,100px);background:#010A18}
+.fecho__painel{
+  position:relative;overflow:hidden;
+  border-radius:clamp(20px,1.67vw,32px);
+  padding:clamp(34px,3.65vw,70px) clamp(26px,3.13vw,60px);
+  background:linear-gradient(118deg,#00316B,#0A5FA2);
+  box-shadow:0 30px 70px rgba(0,16,44,.45);
+  display:flex;align-items:center;justify-content:space-between;
+  gap:clamp(22px,2.6vw,50px);flex-wrap:wrap;
+}
+.fecho__painel::after{
+  content:'';position:absolute;right:-12%;top:-60%;width:46%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle,rgba(255,255,255,.14),transparent 62%);pointer-events:none;
+}
+.fecho__painel > *{position:relative}
+.fecho__painel h2{
+  margin:0;max-width:min(100%,22ch);
+  font-size:clamp(1.5rem,2.4vw,2.875rem);font-weight:400;line-height:1.18;letter-spacing:-.035em;
+}
+.fecho__painel h2 b{font-weight:900}
+.fecho__painel p{margin:.7em 0 0;max-width:46ch;font-size:clamp(.875rem,.99vw,1.1875rem);line-height:1.6;color:#C5DBF9}
+
+.rodape{background:#00080F;padding-block:clamp(34px,3.13vw,60px)}
+.rodape__linha{display:flex;align-items:flex-start;justify-content:space-between;gap:clamp(20px,2.6vw,50px);flex-wrap:wrap}
+.rodape__marca{display:flex;align-items:center;gap:clamp(8px,.83vw,16px)}
+.rodape__marca img{width:clamp(126px,9.9vw,190px);height:auto}
+.rodape__marca span{font-weight:300;font-size:clamp(.8125rem,1.04vw,1.25rem);letter-spacing:.025em;color:#fff}
+.rodape__marca span::before{content:'|';opacity:.5;margin-right:.45em}
+.rodape nav{display:flex;flex-wrap:wrap;gap:clamp(14px,1.56vw,30px)}
+.rodape nav a{font-size:clamp(.75rem,.89vw,1.0625rem);color:rgba(197,219,249,.7);transition:color .25s var(--wf-ease)}
+.rodape nav a:hover{color:#fff}
+.rodape__base{
+  margin-top:clamp(22px,2.08vw,40px);padding-top:clamp(18px,1.56vw,30px);
+  border-top:1px solid rgba(138,192,255,.12);
+  display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  font-size:clamp(.6875rem,.78vw,.9375rem);color:rgba(197,219,249,.5);line-height:1.6;
+}
+
+/* ============================================================
+   RESPONSIVO
+   ============================================================ */
+@media (max-width:1250px){
+  .planos{grid-template-columns:repeat(2,1fr);gap:16px;row-gap:34px}
+  .plano--destaque{transform:none}
+  .plano--destaque:hover{transform:translateY(-4px)}
+}
+@media (max-width:1100px){
+  .revelar,.checkout,.painel-grande{grid-template-columns:1fr;gap:clamp(28px,4vw,48px)}
+  .comparar{max-width:560px;justify-self:center}
+  .revelar{align-items:start}
+  .aplic{grid-template-columns:1fr}
+  .aplic__catalogo{max-width:440px;margin-inline:auto}
+  .video-painel{grid-template-columns:1fr}
+  .video{min-height:0;aspect-ratio:16/9;box-shadow:inset 0 1px 0 rgba(138,192,255,.14)}
+}
+@media (max-width:900px){
+  .trilho::before{display:none}
+  .trilho__itens{grid-template-columns:1fr;gap:28px}
+  .bloco--mock{grid-template-columns:1fr}
+  .aplic__lado{grid-template-columns:1fr}
+  .fecho__painel{flex-direction:column;align-items:flex-start}
+  .rodape__linha{flex-direction:column}
+  .prova__caixa{flex-direction:column;gap:18px}
+  .prova__marca{width:100%;justify-content:center}
+  .prova__marca span{max-width:none}
+  .prova__marcas{width:100%}
+
+  /* Planos viram carrossel. Empilhados, o quarto pacote ficava a tres
+     telas de distancia e ninguem comparava nada; deitados, o cartao
+     seguinte aparece pela metade e diz sozinho que da' para arrastar. */
+  .planos{
+    display:flex;max-width:none;margin-inline:0;gap:14px;
+    overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;
+    padding:26px 2px 14px;
+    scrollbar-width:none;-ms-overflow-style:none;
+  }
+  .planos::-webkit-scrollbar{display:none}
+  .plano{flex:0 0 min(80%,320px);scroll-snap-align:start}
+  .planos__pontos{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:4px}
+  .planos__pontos span{
+    width:7px;height:7px;border-radius:999px;background:#C6D8EF;
+    transition:width .3s var(--wf-ease),background-color .3s var(--wf-ease);
+  }
+  .planos__pontos span.ativo{width:22px;background:#0B57C9}
+}
+@media (max-width:560px){
+  .secao{padding-block:54px}
+  .olho{letter-spacing:.1em;padding-inline:.9em;font-size:.625rem}
+  .periodo{width:100%;justify-content:stretch}
+  .periodo button{flex:1 1 44%}
+  .prova__fita img{width:62px;margin-right:30px}
+  /* numa faixa estreita, 9% de esvanecimento corta a marca pela metade em
+     vez de apaga-la; aqui a passagem precisa ser mais larga que um logo */
+  .prova__marcas{
+    -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 20%,#000 82%,transparent 100%);
+            mask-image:linear-gradient(90deg,transparent 0,#000 20%,#000 82%,transparent 100%);
+  }
+  .acoes .btn{width:100%;justify-content:space-between}
+}
+</style>
+</head>
+
+<body>
+
+<a class="visually-hidden" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="site-header" id="cabecalho">
+  <div class="header-inner">
+    <a class="brand" href="#inicio" aria-label="WiseFit, por Compuwise — início">
+      <img src="assets/logo-compuwise.webp" alt="Compuwise" width="510" height="78">
+      <span>WiseFit</span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navegacao" aria-label="Abrir menu">
+      <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <nav class="site-nav" id="navegacao" aria-label="Navegação principal">
+      <a href="#beneficios">Benefícios</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#aplicacoes">Aplicações</a>
+      <a href="#planos">Planos</a>
+      <a class="btn btn--primary btn--header pill pill--solid" href="#planos">
+        ver planos e começar
+        <span class="btn__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+        </span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo">
+
+  <section class="hero" id="inicio">
+
+    <img class="hero__layer hero__bg" src="assets/hero-bg.webp" alt="" aria-hidden="true" width="1920" height="1080">
+    <img class="hero__layer hero__glow" src="assets/hero-glow.webp" alt="" aria-hidden="true" width="454" height="314">
+    <img class="hero__layer hero__flare" src="assets/hero-flare.webp" alt="" aria-hidden="true" width="3840" height="764">
+
+    <div class="hero__stage">
+      <img class="hero__layer hero__figure" src="assets/hero-figure.webp" alt="" aria-hidden="true" width="273" height="335">
+
+      <div class="hero__content">
+        <p class="hero__eyebrow pill pill--eyebrow" data-entra data-delay="0">tecnologia para quem vende moda</p>
+
+        <h1 class="hero__title" data-entra data-delay="80">
+          Mostre as roupas da sua loja em <span class="key">modelos&nbsp;virtuais.</span>
+        </h1>
+
+        <p class="hero__lead" data-entra data-delay="160">
+          Use fotos das peças que você já tem para criar novas formas de apresentar as suas peças. Imagens e vídeos para sua vitrine digital, redes sociais e catálogo.
+        </p>
+
+        <div class="hero__actions" data-entra data-delay="240">
+          <a class="btn btn--primary btn--hero pill pill--solid" href="#planos">
+            ver planos e começar
+            <span class="btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg>
+            </span>
+          </a>
+          <a class="btn btn--ghost btn--hero pill pill--ghost" href="#demonstracao">
+            ver demonstração
+            <span class="btn__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="m5 13 7 7 7-7"/></svg>
+            </span>
+          </a>
+        </div>
+      </div>
+
+      <!-- No desktop ficam soltas nas laterais, nas coordenadas do PSD, e acompanham o ponteiro.
+           No celular viram um par lado a lado, logo abaixo dos botões. -->
+      <div class="hero__shots">
+        <figure class="hero__shot hero__shot--peca" data-entra data-delay="200" data-parallax="26">
+          <img src="assets/peca-camisa.webp" alt="Foto de catálogo da camisa, fotografada sobre fundo claro." width="692" height="922" loading="eager" decoding="async">
+        </figure>
+        <figure class="hero__shot hero__shot--modelo" data-entra data-delay="300" data-parallax="-34">
+          <img src="assets/modelo-camisa.webp" alt="A mesma camisa apresentada em um modelo virtual, em cenário de praia." width="836" height="1209" loading="eager" decoding="async">
+        </figure>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- =============================== FAIXA DE PROVA (vidro) =============================== -->
+  <div class="prova">
+    <div class="prova__caixa" data-sobe>
+      <div class="prova__marca">
+        <img src="assets/logo-compuwise.webp" alt="Compuwise" width="510" height="78">
+        <span>Tecnologia para moda desde 1997</span>
+      </div>
+      <!-- A fita leva a lista DUAS vezes: e' o que faz a volta do carrossel
+           acontecer sem salto. A segunda copia nao e' lida por leitor de tela. -->
+      <div class="prova__marcas" role="group" aria-label="Marcas atendidas pela Compuwise">
+        <div class="prova__fita">
+          <img src="assets/marcas/hering.webp" alt="Cia Hering" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/osklen.webp" alt="Osklen" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/levis.webp" alt="Levi&rsquo;s" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/farm.webp" alt="Farm" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/crocs.webp" alt="Crocs" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/hering.webp" alt="" aria-hidden="true" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/osklen.webp" alt="" aria-hidden="true" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/levis.webp" alt="" aria-hidden="true" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/farm.webp" alt="" aria-hidden="true" width="300" height="150" loading="lazy">
+          <img src="assets/marcas/crocs.webp" alt="" aria-hidden="true" width="300" height="150" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =============================== ANTES / DEPOIS =============================== -->
+  <section class="secao secao--escura" id="beneficios">
+    <div class="envelope revelar">
+      <div data-sobe>
+        <p class="olho">Arraste e veja</p>
+        <div class="cabeca cabeca--esq">
+          <h2>As suas peças. <span class="key">Uma nova forma de vender.</span></h2>
+          <p>Duas fotos que já estão no seu catálogo viram um look pronto em modelo virtual. As peças são as mesmas; o que muda é quanto elas conseguem mostrar.</p>
+        </div>
+        <ul class="revelar__pontos">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>Mostre caimento e proporção sem marcar uma nova produção.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>Use a mesma peça em catálogo, vitrine digital e redes.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>Comece pelas fotos que sua equipe já produz hoje.</li>
+        </ul>
+        <div class="acoes">
+          <a class="btn btn--ghost btn--secao pill pill--ghost" href="#planos">
+            ver planos e come&ccedil;ar
+            <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+          </a>
+        </div>
+      </div>
+
+      <div class="comparar" id="comparar" data-sobe data-atraso="140" role="slider" tabindex="0"
+           aria-label="Comparar as fotos das peças com o resultado em modelo virtual"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+        <img class="comparar__antes" src="assets/prova-antes.webp" alt="As duas fotos de catálogo: a blusa verde e o short jeans, sobre fundo claro." width="1024" height="1536" loading="lazy" decoding="async">
+        <img class="comparar__depois" src="assets/prova-depois.webp" alt="As duas peças vestidas por um modelo virtual, em cenário de praia." width="1024" height="1536" loading="lazy" decoding="async">
+        <span class="comparar__rotulo comparar__rotulo--esq">Fotos das peças</span>
+        <span class="comparar__rotulo comparar__rotulo--dir">Modelo virtual</span>
+        <span class="comparar__dica">Arraste para comparar</span>
+        <span class="comparar__fio"></span>
+        <span class="comparar__pega" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6"/><path d="m15 6 6 6-6 6"/></svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <div class="costura" aria-hidden="true"></div>
+
+  <!-- =============================== O QUE MUDA =============================== -->
+  <section class="secao secao--escura">
+    <div class="envelope">
+      <div class="cabeca" data-sobe>
+        <p class="olho">Mais possibilidades para a sua loja</p>
+        <h2>Você já fotografa suas peças. Agora pode <span class="key">apresentá-las de outras formas.</span></h2>
+        <p>O Wise Fit complementa o trabalho da sua loja, ampliando as possibilidades de conteúdo a partir das fotos já existentes.</p>
+      </div>
+
+      <div class="painel-grande" data-escada>
+        <article class="bloco bloco--mock brilho" data-sobe>
+          <div>
+            <div class="icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M3 15l4.5-4.5a2 2 0 0 1 2.8 0L15 15"/><path d="m14 14 1.8-1.8a2 2 0 0 1 2.8 0L21 14.6"/><circle cx="15" cy="8.5" r="1.4"/></svg>
+            </div>
+            <h3>Mais formas de mostrar</h3>
+            <p>Apresente roupas em modelos virtuais e explore novas maneiras de divulgar as suas peças, a partir da mesma foto de produto.</p>
+          </div>
+          <div class="bloco__mock">
+            <img src="assets/mock-campanha.webp" alt="Resultado do Wise Fit usado em uma peça de campanha de inverno." width="880" height="1100" loading="lazy">
+          </div>
+        </article>
+
+        <div class="mini" data-sobe>
+          <article class="bloco brilho">
+            <div class="icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M12 18v3"/><path d="M5.6 5.6l2.1 2.1"/><path d="M16.3 16.3l2.1 2.1"/><path d="M3 12h3"/><path d="M18 12h3"/><path d="M5.6 18.4l2.1-2.1"/><path d="M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg>
+            </div>
+            <h3>Feito para sua rotina</h3>
+            <p>Comece pelas fotos que sua equipe já produz, sem abandonar o processo atual.</p>
+          </article>
+          <article class="bloco brilho">
+            <div class="icone" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5" width="13" height="10" rx="2.5"/><path d="M15.5 9.2l5-2.6v10.8l-5-2.6"/><path d="M6 19h8"/></svg>
+            </div>
+            <h3>Conteúdo para diferentes canais</h3>
+            <p>Produza materiais para catálogo, redes sociais, anúncios e vitrines digitais.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="acoes acoes--centro">
+        <a class="btn btn--ghost btn--secao pill pill--ghost" href="#planos">
+          ver planos e come&ccedil;ar
+          <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="costura" aria-hidden="true"></div>
+
+  <!-- =============================== VÍDEO =============================== -->
+  <span id="demonstracao" aria-hidden="true"></span>
+  <section class="secao secao--escura" id="video">
+    <div class="envelope">
+      <div class="video-painel brilho" data-sobe>
+
+        <div class="video-painel__texto">
+          <p class="olho">Veja funcionando</p>
+          <h2>Do envio da foto ao resultado, <span class="key">em um minuto.</span></h2>
+          <p>Um passeio pela ferramenta: como a peça entra, quais escolhas existem e como o conteúdo sai pronto para usar.</p>
+          <div class="acoes">
+            <a class="btn btn--ghost btn--secao pill pill--ghost" href="#planos">
+              ver planos e come&ccedil;ar
+              <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+            </a>
+          </div>
+        </div>
+
+        <!-- PLACEHOLDER: trocar pelo vídeo do Wise Fit.
+             Basta substituir TODO este <div class="video"> por:
+             <div class="video"><video controls playsinline poster="assets/video-capa.jpg"><source src="assets/wisefit.mp4" type="video/mp4"></video></div> -->
+        <div class="video" id="videoWiseFit" data-placeholder="true">
+          <div class="video__vazio">
+            <div class="video__play" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
+            </div>
+            <b>Vídeo de funcionamento</b>
+            <span>Espaço reservado para a demonstração do Wise Fit. Assim que o arquivo chegar, ele entra aqui no lugar deste bloco.</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== COMO FUNCIONA =============================== -->
+  <section class="secao secao--clara" id="como-funciona">
+    <div class="envelope">
+      <div class="cabeca" data-sobe>
+        <p class="olho">Simples de entender</p>
+        <h2>Da foto da roupa a uma nova apresentação em <span class="key">três passos.</span></h2>
+        <p>Um fluxo pensado para que o produto, não a complexidade da tecnologia, esteja em primeiro lugar.</p>
+      </div>
+
+      <div class="trilho" data-anima>
+        <div class="trilho__itens">
+          <article class="etapa">
+            <div class="etapa__n">01</div>
+            <h3>Envie uma foto</h3>
+            <p>Use uma imagem da peça que você deseja apresentar.</p>
+          </article>
+          <article class="etapa">
+            <div class="etapa__n">02</div>
+            <h3>Escolha o visual</h3>
+            <p>Selecione o modelo virtual e as opções visuais disponíveis na ferramenta.</p>
+          </article>
+          <article class="etapa">
+            <div class="etapa__n">03</div>
+            <h3>Gere seu conteúdo</h3>
+            <p>Crie a imagem para revisar e usar na divulgação. Recursos de vídeo dependem do plano e da versão.</p>
+          </article>
+        </div>
+      </div>
+
+      <div class="acoes acoes--centro">
+        <a class="btn btn--ghost btn--secao pill pill--ghost" href="#planos">
+          ver planos e come&ccedil;ar
+          <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== APLICAÇÕES =============================== -->
+  <section class="secao secao--escura" id="aplicacoes">
+    <div class="envelope">
+      <div class="cabeca" data-sobe>
+        <p class="olho">Aplicações reais na rotina</p>
+        <h2>As suas peças. <span class="key">Em todo lugar que a sua loja aparece.</span></h2>
+        <p>Do cabide ao anúncio pronto. O mesmo produto, em cada canal que a loja já usa.</p>
+      </div>
+
+      <div class="aplic">
+        <figure class="aplic__catalogo" data-sobe>
+          <div class="comparar comparar--grade" role="slider" tabindex="0"
+               aria-label="Comparar as fotos das peças no cabide com o catálogo em modelo virtual"
+               aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <img class="comparar__antes" src="assets/grade-antes.webp" alt="Seis peças de brechó fotografadas no cabide, sobre fundo claro." width="940" height="1670" loading="lazy" decoding="async">
+            <img class="comparar__depois" src="assets/grade-depois.webp" alt="As mesmas seis peças apresentadas em modelo virtual, com o mesmo enquadramento." width="940" height="1670" loading="lazy" decoding="async">
+            <span class="comparar__rotulo comparar__rotulo--esq">No cabide</span>
+            <span class="comparar__rotulo comparar__rotulo--dir">Em catálogo</span>
+            <span class="comparar__dica">Arraste para comparar</span>
+            <span class="comparar__fio"></span>
+            <span class="comparar__pega" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6-6 6 6 6"/><path d="m15 6 6 6-6 6"/></svg>
+            </span>
+          </div>
+          <figcaption>Catálogo &middot; seis peças, a mesma modelo e o mesmo enquadramento &mdash; sem marcar uma produção.</figcaption>
+        </figure>
+
+        <div class="aplic__lado" data-escada>
+          <article class="uso brilho" data-sobe>
+            <div class="uso__quadro">
+              <span class="uso__sel">Redes sociais</span>
+              <img src="assets/uso-redes.webp" alt="O look em modelo virtual, enquadrado para publicação em redes sociais." width="1024" height="1280" loading="lazy">
+            </div>
+            <div class="uso__texto">
+              <h3>Redes sociais</h3>
+              <p>Combine peças que estão paradas no estoque e mostre o look montado, sem precisar de uma nova produção.</p>
+            </div>
+          </article>
+
+          <article class="uso brilho" data-sobe>
+            <div class="uso__quadro">
+              <span class="uso__sel">Campanhas</span>
+              <img src="assets/uso-campanha.webp" alt="A imagem gerada aplicada em uma peça de campanha de inverno." width="1086" height="1358" loading="lazy">
+            </div>
+            <div class="uso__texto">
+              <h3>Campanhas</h3>
+              <p>Da foto da peça ao anúncio pronto, com a identidade da sua loja por cima.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="acoes acoes--centro">
+        <a class="btn btn--ghost btn--secao pill pill--ghost" href="#planos">
+          ver planos e come&ccedil;ar
+          <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <div class="costura" aria-hidden="true"></div>
+
+  <!-- =============================== 1997 =============================== -->
+  <section class="secao secao--escura" id="sobre">
+    <div class="envelope ano" data-escada>
+      <p class="olho" data-sobe>Experiência que conhece moda</p>
+      <div class="ano__num" data-sobe>1997</div>
+      <div class="ano__linha" data-sobe></div>
+      <p data-sobe>O Wise Fit nasce da experiência da Compuwise desenvolvendo tecnologia para empresas de moda. Esse repertório ajuda a traduzir a operação do setor em ferramentas que fazem sentido no dia a dia.</p>
+      <p class="ano__nota" data-sobe>Referências institucionais da Compuwise informadas pela equipe; não indicam utilização ou endosso do Wise Fit. Uso público condicionado às autorizações aplicáveis.</p>
+    </div>
+  </section>
+
+  <!-- =============================== PLANOS =============================== -->
+  <section class="secao secao--clara" id="planos">
+    <div class="envelope">
+      <div class="cabeca" data-sobe>
+        <p class="olho">Planos</p>
+        <h2>Escolha <span class="key">como começar.</span></h2>
+        <p>Créditos para gerar imagens e vídeos das suas peças. Quanto maior o pacote, menor o valor por crédito.</p>
+      </div>
+
+      <!-- O desconto saiu daqui: ele agora aparece dentro de cada cartao,
+           junto do preco que ele altera. -->
+      <div style="text-align:center" data-sobe>
+        <div class="periodo" id="periodo" role="group" aria-label="Período da assinatura">
+          <button type="button" data-periodo="mensal" aria-pressed="true">Mensal</button>
+          <button type="button" data-periodo="trimestral" aria-pressed="false">Trimestral</button>
+          <button type="button" data-periodo="semestral" aria-pressed="false">Semestral</button>
+          <button type="button" data-periodo="anual" aria-pressed="false">Anual</button>
+        </div>
+      </div>
+
+      <div class="planos" id="gradePlanos" data-sobe data-atraso="90"></div>
+      <div class="planos__pontos" id="planosPontos" aria-hidden="true"></div>
+
+      <p class="planos__rodape">Valores por mês, cobrados conforme o período escolhido. Os créditos valem para fotos ou vídeos, na proporção indicada em cada pacote.</p>
+    </div>
+  </section>
+
+  <!-- =============================== PRÉ-CHECKOUT =============================== -->
+  <section class="secao secao--escura" id="comecar">
+    <div class="envelope checkout">
+      <div data-sobe>
+        <p class="olho">Último passo</p>
+        <div class="cabeca cabeca--esq">
+          <h2>Seus dados para <span class="key">liberar o acesso.</span></h2>
+          <p>Preencha para seguir ao pagamento. Leva menos de um minuto e você confere tudo antes de confirmar.</p>
+        </div>
+        <ul class="checkout__lista">
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>Você revisa o pedido antes de pagar.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>Pagamento processado pelo Mercado Pago.</li>
+          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>Seus dados são usados para criar o acesso e dar suporte.</li>
+        </ul>
+      </div>
+
+      <form class="form brilho" id="formPreCheckout" data-sobe data-atraso="120" novalidate>
+        <div class="form__corpo">
+          <div class="form__topo">
+            <b>Pré-checkout</b>
+            <span class="form__plano" id="planoEscolhido">Starter &middot; mensal</span>
+          </div>
+
+          <label class="campo">
+            <span>Nome completo</span>
+            <input type="text" name="nome" id="campoNome" autocomplete="name" placeholder="Como você assina" required>
+            <em>Informe seu nome completo.</em>
+          </label>
+
+          <label class="campo">
+            <span>E-mail</span>
+            <input type="email" name="email" id="campoEmail" autocomplete="email" inputmode="email" placeholder="voce@sualoja.com.br" required>
+            <em>Confira o e-mail digitado.</em>
+          </label>
+
+          <label class="campo">
+            <span>WhatsApp</span>
+            <input type="tel" name="telefone" id="campoTelefone" autocomplete="tel" inputmode="numeric" placeholder="(11) 99999-9999" maxlength="16" required>
+            <em>Informe DDD e número.</em>
+          </label>
+
+          <button type="submit" class="btn btn--primary btn--plano pill pill--solid" id="botaoEnviar">
+            <span id="rotuloEnviar">Ir para o pagamento</span>
+            <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+          </button>
+
+          <div class="form__erro" id="erroForm" role="alert"></div>
+          <p class="form__nota">Ao continuar, você concorda em ser contatado sobre o Wise Fit. Nenhuma cobrança é feita nesta etapa.</p>
+        </div>
+
+        <div class="form__ok" id="formOk" role="status">
+          <div class="marca" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg></div>
+          <b>Dados recebidos.</b>
+          <p id="textoOk">Estamos levando você ao pagamento.</p>
+          <code id="codigoCheckout"></code>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- =============================== DÚVIDAS =============================== -->
+  <section class="secao secao--nevoa" id="duvidas">
+    <div class="envelope">
+      <div class="cabeca" data-sobe>
+        <p class="olho">Dúvidas frequentes</p>
+        <h2>O que você precisa saber <span class="key">antes de começar.</span></h2>
+      </div>
+
+      <div class="faq" data-escada>
+        <details class="brilho" data-sobe>
+          <summary>Preciso mudar a forma como fotografo minhas peças?</summary>
+          <p>Não necessariamente. A proposta é partir das fotos que sua loja já produz e ampliar as maneiras de apresentar as suas peças. A qualidade do resultado depende da imagem de origem.</p>
+        </details>
+        <details class="brilho" data-sobe>
+          <summary>A imagem gerada representa exatamente a roupa?</summary>
+          <p>Os resultados podem variar conforme a peça e a foto enviada. Confira cores, estampas, proporções e detalhes antes de publicar. Imagens geradas não substituem informações reais de medidas e caimento.</p>
+        </details>
+        <details class="brilho" data-sobe>
+          <summary>Como funcionam os créditos?</summary>
+          <p>Os créditos representam o uso das funções de geração. Cada pacote indica quantas fotos ou vídeos ele rende, e o valor por crédito cai conforme o pacote aumenta.</p>
+        </details>
+        <details class="brilho" data-sobe>
+          <summary>Consigo usar o conteúdo em redes sociais e catálogos?</summary>
+          <p>Essa é uma das aplicações previstas do Wise Fit. Revise o resultado e observe as condições de uso da plataforma e os direitos das imagens enviadas.</p>
+        </details>
+        <details class="brilho" data-sobe>
+          <summary>Posso falar com uma pessoa se tiver dúvidas?</summary>
+          <p>Sim. O atendimento fica como apoio opcional, sem impedir que você conheça os planos e comece por conta própria.</p>
+        </details>
+      </div>
+
+      <div class="acoes acoes--centro">
+        <a class="btn btn--ghost btn--secao pill pill--ghost" href="#planos">
+          ver planos e come&ccedil;ar
+          <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- =============================== FECHO =============================== -->
+  <section class="fecho">
+    <div class="envelope">
+      <div class="fecho__painel" data-sobe>
+        <div>
+          <h2>A sua loja já tem <b>tudo o que precisa para mostrar.</b></h2>
+          <p>Descubra novas formas de apresentar suas peças, usando as imagens que sua loja já tem.</p>
+        </div>
+        <a class="btn btn--primary btn--plano pill pill--solid" href="#planos">
+          Ver planos e começar
+          <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="rodape">
+  <div class="envelope">
+    <div class="rodape__linha">
+      <a class="rodape__marca" href="#inicio" aria-label="WiseFit, por Compuwise">
+        <img src="assets/logo-compuwise.webp" alt="Compuwise" width="510" height="78" loading="lazy">
+        <span>WiseFit</span>
+      </a>
+      <nav aria-label="Rodapé">
+        <a href="#beneficios">Benefícios</a>
+        <a href="#como-funciona">Como funciona</a>
+        <a href="#aplicacoes">Aplicações</a>
+        <a href="#planos">Planos</a>
+        <a href="#duvidas">Dúvidas</a>
+      </nav>
+    </div>
+    <div class="rodape__base">
+      <span>&copy; <span id="ano">2026</span> Compuwise. Todos os direitos reservados.</span>
+      <span>Wise Fit &middot; tecnologia para quem vende moda.</span>
+    </div>
+  </div>
+</footer>
+
+
+<script>
+(() => {
+  'use strict';
+  const semMovimento = matchMedia('(prefers-reduced-motion: reduce)');
+
+  /* Cabeçalho ganha fundo depois do primeiro scroll */
+  const header = document.getElementById('cabecalho');
+  const onScroll = () => header.classList.toggle('is-stuck', window.scrollY > 24);
+  addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* Menu no celular */
+  const toggle = document.getElementById('navToggle');
+  const nav = document.getElementById('navegacao');
+  const setMenu = (open) => {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+  };
+  toggle.addEventListener('click', () => setMenu(!nav.classList.contains('is-open')));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) setMenu(false); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+
+  /* Entrada dos elementos.
+     Toca por cima do estado final, com fill 'backwards': enquanto a
+     animação espera o seu atraso, mostra o quadro inicial; ao terminar,
+     devolve o elemento ao estilo normal. Se o navegador estrangular a
+     animação, o finish() forçado traz o elemento de volta ao visível. */
+  const entrar = (el) => {
+    if (semMovimento.matches || typeof el.animate !== 'function') return;
+    const atraso = Number(el.dataset.delay || 0);
+    const dy = el.classList.contains('hero__shot') ? 34 : 26;
+    const fim = getComputedStyle(el).opacity;
+    let anim;
+    try {
+      anim = el.animate(
+        [{ opacity: 0, translate: `0 ${dy}px` }, { opacity: fim, translate: '0 0' }],
+        { duration: 850, delay: atraso, easing: 'cubic-bezier(.22,.61,.36,1)', fill: 'backwards' }
+      );
+    } catch (e) { return; }
+    setTimeout(() => { try { anim.finish(); } catch (e) {} }, 1800 + atraso);
+  };
+
+  document.querySelectorAll('.hero [data-entra]').forEach(entrar);
+
+  /* As fotos acompanham o ponteiro.
+     Só no desktop, só com mouse de verdade, e desligado se o visitante
+     pediu menos movimento. O deslocamento é suavizado quadro a quadro. */
+  const hero = document.getElementById('inicio');
+  const shots = [...document.querySelectorAll('[data-parallax]')];
+  const podeSeguir = () => matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches
+                        && !semMovimento.matches;
+
+  /* A suavização fica por conta da transição CSS do próprio transform —
+     ela roda no compositor e não depende de requestAnimationFrame, que
+     alguns navegadores congelam em aba inativa ou em modo de economia. */
+  const aplicar = (x, y) => {
+    shots.forEach((el) => {
+      const f = Number(el.dataset.parallax) || 0;
+      el.style.setProperty('--px', (x * f).toFixed(2) + 'px');
+      el.style.setProperty('--py', (y * f * .55).toFixed(2) + 'px');
+    });
+  };
+
+  hero.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse' || !podeSeguir()) return;
+    const r = hero.getBoundingClientRect();
+    hero.classList.add('is-tracking');
+    aplicar((e.clientX - r.left) / r.width * 2 - 1,     // -1 … 1
+            (e.clientY - r.top) / r.height * 2 - 1);
+  }, { passive: true });
+
+  hero.addEventListener('pointerleave', () => {
+    hero.classList.remove('is-tracking');               // volta devagar ao centro
+    aplicar(0, 0);
+  }, { passive: true });
+
+  /* ==================================================================
+     ENTRADA DAS DOBRAS AO ROLAR
+     O CSS so' esconde enquanto a raiz tiver .tem-reveal (posta por um
+     script no <head>). Se o observador nao der sinal de vida em 1,6 s —
+     acontece em painel de preview e em aba de fundo — a classe cai e a
+     pagina inteira aparece. O pior caso e' atraso, nunca sumico.
+     ================================================================== */
+  const raiz = document.documentElement;
+
+  if (raiz.classList.contains('tem-reveal')) {
+    /* escada: irmaos dentro de um [data-escada] entram em sequencia */
+    document.querySelectorAll('[data-escada]').forEach((caixa) => {
+      [...caixa.querySelectorAll('[data-sobe]')].forEach((el, i) => {
+        el.style.setProperty('--atraso', (i * 110) + 'ms');
+      });
+    });
+    /* atraso explicito vence a escada */
+    document.querySelectorAll('[data-sobe][data-atraso]').forEach((el) => {
+      el.style.setProperty('--atraso', el.dataset.atraso + 'ms');
+    });
+
+    const alvos = [...document.querySelectorAll('[data-sobe],[data-anima]')];
+    let observadorVivo = false;
+
+    const mostrar = (el) => el.classList.add('visivel');
+
+    if ('IntersectionObserver' in window && alvos.length) {
+      const obs = new IntersectionObserver((entradas) => {
+        observadorVivo = true;
+        entradas.forEach((e) => {
+          if (!e.isIntersecting && e.boundingClientRect.top > 0) return;
+          mostrar(e.target);
+          obs.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -10% 0px', threshold: .01 });
+      alvos.forEach((el) => obs.observe(el));
+    }
+
+    /* Rede de seguranca do scroll. O observador so' avisa quando a razao de
+       interseccao CRUZA o limiar — e num scroll muito rapido, num End ou num
+       salto por ancora, a dobra vai de "abaixo da tela" para "acima da tela"
+       sem nunca cruzar nada: nenhuma chamada acontece e ela ficaria escondida
+       para sempre. Esta varredura percorre so' o que ainda falta, encolhe a
+       cada passagem e se desliga sozinha quando acaba. */
+    let restantes = alvos.slice();
+    const varrer = () => {
+      restantes = restantes.filter((el) => {
+        if (el.classList.contains('visivel')) return false;
+        if (el.getBoundingClientRect().top > innerHeight * .9) return true;
+        mostrar(el);
+        return false;
+      });
+      if (!restantes.length) {
+        removeEventListener('scroll', varrer);
+        removeEventListener('resize', varrer);
+      }
+    };
+    addEventListener('scroll', varrer, { passive: true });
+    addEventListener('resize', varrer, { passive: true });
+    varrer();
+    /* a grade de planos nasce depois e empurra o que vem abaixo dela */
+    setTimeout(varrer, 60);
+
+    setTimeout(() => { if (!observadorVivo) raiz.classList.remove('tem-reveal'); }, 1600);
+  }
+
+  /* ==================================================================
+     BRILHO QUE SEGUE O PONTEIRO
+     Só escreve duas variáveis CSS; quem desenha é o ::before do cartão.
+     ================================================================== */
+  document.querySelectorAll('.brilho').forEach((el) => {
+    el.addEventListener('pointermove', (e) => {
+      const r = el.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      el.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+      el.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+    }, { passive: true });
+  });
+
+  /* ano no rodapé */
+  const anoEl = document.getElementById('ano');
+  if (anoEl) anoEl.textContent = String(new Date().getFullYear());
+
+  /* ==================================================================
+     ANTES / DEPOIS ARRASTÁVEL
+     ------------------------------------------------------------------
+     Na primeira vez a própria dobra se apresenta: abre revelando o
+     modelo, volta deixando um pedaço dele à mostra e para ali, já
+     convidando ao arrasto. Qualquer toque do visitante interrompe a
+     demonstração e devolve o controle.
+     ================================================================== */
+  const montarComparador = (comparar) => {
+    let arrastando = false;
+    let jaMostrou = false;
+    let demo = null;
+
+    const posicionar = (pct) => {
+      const v = Math.max(2, Math.min(98, pct));
+      comparar.style.setProperty('--corte', v + '%');
+      comparar.setAttribute('aria-valuenow', Math.round(v));
+      comparar.setAttribute('aria-valuetext', Math.round(v) + '% do resultado em modelo virtual');
+    };
+
+    const daPosicao = (clientX) => {
+      const r = comparar.getBoundingClientRect();
+      posicionar(((clientX - r.left) / r.width) * 100);
+    };
+
+    const pararDemo = () => {
+      if (demo) { demo.forEach(clearTimeout); demo = null; }
+      comparar.classList.add('tocou');
+    };
+
+    /* ---- demonstração automática de ida e volta ---- */
+    const animarAte = (alvo, duracao) => new Promise((resolve) => {
+      const inicio = performance.now();
+      const de = parseFloat(comparar.style.getPropertyValue('--corte')) || 50;
+      const suave = (t) => (t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+      const passo = (agora) => {
+        if (!demo) return resolve();
+        const t = Math.min(1, (agora - inicio) / duracao);
+        posicionar(de + (alvo - de) * suave(t));
+        if (t < 1) requestAnimationFrame(passo); else resolve();
+      };
+      requestAnimationFrame(passo);
+    });
+
+    const demonstrar = async () => {
+      if (jaMostrou) return;
+      jaMostrou = true;
+      demo = [];
+      posicionar(96);                       // começa só com a peça
+      await new Promise((r) => demo.push(setTimeout(r, 420)));
+      if (!demo) return;
+      await animarAte(6, 1100);             // revela o modelo
+      if (!demo) return;
+      await new Promise((r) => demo.push(setTimeout(r, 620)));
+      if (!demo) return;
+      await animarAte(76, 950);             // volta, deixando um pedaço à mostra
+      demo = null;
+    };
+
+    /* A demonstração espera a dobra chegar — antes ela começava junto com
+       o carregamento e acabava enquanto o visitante ainda estava na hero.
+       Dois gatilhos independentes, o que vier primeiro: o observador e um
+       vigia no scroll (que, por depender de rolagem, nunca dispara cedo). */
+    const comecar = () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { posicionar(60); return; }
+      demonstrar();
+    };
+
+    const emCena = () => {
+      const r = comparar.getBoundingClientRect();
+      return r.top < innerHeight * .75 && r.bottom > innerHeight * .2;
+    };
+
+    const vigia = () => {
+      if (jaMostrou) { removeEventListener('scroll', vigia); return; }
+      if (!emCena()) return;
+      removeEventListener('scroll', vigia);
+      comecar();
+    };
+    addEventListener('scroll', vigia, { passive: true });
+
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((es) => {
+        es.forEach((e) => { if (e.isIntersecting) { obs.disconnect(); comecar(); } });
+      }, { threshold: .35 });
+      obs.observe(comparar);
+    }
+    vigia();   /* caso a dobra já esteja em cena (tela alta, link direto) */
+
+    /* ---- controle do visitante ---- */
+    comparar.addEventListener('pointerdown', (e) => {
+      pararDemo(); arrastando = true;
+      comparar.setPointerCapture(e.pointerId);
+      daPosicao(e.clientX);
+    });
+    comparar.addEventListener('pointermove', (e) => {
+      if (arrastando) daPosicao(e.clientX);
+      else if (e.pointerType === 'mouse' && demo) pararDemo();
+    });
+    const soltar = () => { arrastando = false; };
+    comparar.addEventListener('pointerup', soltar);
+    comparar.addEventListener('pointercancel', soltar);
+    comparar.addEventListener('keydown', (e) => {
+      const atual = parseFloat(comparar.getAttribute('aria-valuenow')) || 50;
+      const salto = e.shiftKey ? 12 : 4;
+      if (e.key === 'ArrowLeft') { pararDemo(); posicionar(atual - salto); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { pararDemo(); posicionar(atual + salto); e.preventDefault(); }
+      if (e.key === 'Home') { pararDemo(); posicionar(2); e.preventDefault(); }
+      if (e.key === 'End') { pararDemo(); posicionar(98); e.preventDefault(); }
+    });
+  };
+
+  /* Agora sao dois: o look da dobra 2 e a grade de catalogo em Aplicacoes.
+     Cada um tem o seu proprio estado e a sua propria demonstracao. */
+  document.querySelectorAll('.comparar').forEach(montarComparador);
+
+  /* ==================================================================
+     PLANOS
+     Matriz de preços informada pelo cliente. O destaque fica no
+     Starter: é o que a própria matriz marca como mais escolhido.
+     ================================================================== */
+  const PLANOS = [
+    { id: 'trial',   nome: 'Trial',   creditos: 10,  preco: 49,   fotos: 10,  videos: 2,   nota: 'Para você testar e ver se gosta' },
+    { id: 'starter', nome: 'Starter', creditos: 50,  preco: 159,  fotos: 50,  videos: 8,   nota: 'Ideal para começar', destaque: true, selo: 'Mais escolhido' },
+    { id: 'popular', nome: 'Popular', creditos: 200, preco: 519,  fotos: 200, videos: 40,  nota: 'Melhor custo para começar a escalar' },
+    { id: 'escala',  nome: '500',     creditos: 500, preco: 1119, fotos: 500, videos: 100, nota: 'Para catálogos maiores' }
+  ];
+  const PERIODOS = {
+    mensal:     { rotulo: 'mensal',     desconto: 0 },
+    trimestral: { rotulo: 'trimestral', desconto: .20 },
+    semestral:  { rotulo: 'semestral',  desconto: .30 },
+    anual:      { rotulo: 'anual',      desconto: .40 }
+  };
+
+  let periodoAtual = 'mensal';
+  let planoAtual = PLANOS.find((p) => p.destaque) || PLANOS[0];
+
+  const dinheiro = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const precoDe = (p, per) => p.preco * (1 - PERIODOS[per].desconto);
+
+  const grade = document.getElementById('gradePlanos');
+  const seta = '<span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>';
+
+  /* Pontos do carrossel do celular. No desktop ficam escondidos por CSS. */
+  const pontos = document.getElementById('planosPontos');
+  const noCarrossel = () => matchMedia('(max-width: 900px)').matches;
+
+  const marcarPonto = () => {
+    if (!pontos || !grade || !grade.firstElementChild) return;
+    const base = grade.firstElementChild.offsetLeft;
+    let i = 0, menor = Infinity;
+    [...grade.children].forEach((c, k) => {
+      const d = Math.abs((c.offsetLeft - base) - grade.scrollLeft);
+      if (d < menor) { menor = d; i = k; }
+    });
+    [...pontos.children].forEach((p, k) => p.classList.toggle('ativo', k === i));
+  };
+
+  const desenharPlanos = () => {
+    if (!grade) return;
+    const desc = PERIODOS[periodoAtual].desconto;
+    const rolagem = grade.scrollLeft;          /* trocar de período não pode perder o lugar */
+    grade.innerHTML = PLANOS.map((p) => {
+      const preco = precoDe(p, periodoAtual);
+      const unit = preco / p.creditos;
+      /* O chip do desconto mora no cartão, junto do preço que ele muda.
+         No mensal ele continua ocupando o lugar, invisível, para os
+         quatro cartões não dançarem a cada troca de período. */
+      const chip = `<span class="plano__desconto${desc ? '' : ' plano__desconto--vazio'}">&minus;${Math.round((desc || .2) * 100)}% do preço base</span>`;
+      return `
+      <article class="plano brilho${p.destaque ? ' plano--destaque' : ''}">
+        ${p.selo ? `<span class="plano__selo">${p.selo}</span>` : ''}
+        <span class="plano__nome">${p.nome}</span>
+        <div class="plano__cred">${p.creditos} créditos</div>
+        ${chip}
+        <div class="plano__preco">R$ ${dinheiro(preco)} <span>por mês</span>
+          <span class="plano__cheio">${desc ? 'R$ ' + dinheiro(p.preco) : ''}</span>
+        </div>
+        <p class="plano__unit">R$ ${dinheiro(unit)} por crédito</p>
+        <p class="plano__rende">${p.fotos} fotos ou ${p.videos} vídeos</p>
+        <p class="plano__nota">${p.nota}</p>
+        <div class="plano__acao">
+          <button type="button" class="btn btn--plano ${p.destaque ? 'btn--escuro' : 'btn--contorno'}" data-plano="${p.id}">
+            ${p.destaque ? 'Começar agora' : 'Escolher'}${seta}
+          </button>
+        </div>
+      </article>`;
+    }).join('');
+
+    grade.scrollLeft = rolagem;
+    /* o brilho é ligado uma vez no início; os cartões nascem depois */
+    grade.querySelectorAll('.brilho').forEach((el) => {
+      el.addEventListener('pointermove', (e) => {
+        const r = el.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        el.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', (((e.clientY - r.top) / r.height) * 100).toFixed(1) + '%');
+      }, { passive: true });
+    });
+    marcarPonto();
+  };
+
+  const atualizarSelo = () => {
+    const selo = document.getElementById('planoEscolhido');
+    if (selo) selo.textContent = `${planoAtual.nome} · ${PERIODOS[periodoAtual].rotulo}`;
+  };
+
+  if (grade) {
+    if (pontos) pontos.innerHTML = PLANOS.map(() => '<span></span>').join('');
+    desenharPlanos();
+    atualizarSelo();
+
+    /* No celular o carrossel abre já no plano em destaque: ele é o
+       primeiro que a pessoa vê, e os outros ficam a um arrasto. */
+    if (noCarrossel()) {
+      const i = PLANOS.findIndex((p) => p.destaque);
+      const cartao = grade.children[i];
+      if (cartao && grade.firstElementChild) {
+        grade.scrollLeft = cartao.offsetLeft - grade.firstElementChild.offsetLeft;
+      }
+      marcarPonto();
+    }
+    grade.addEventListener('scroll', marcarPonto, { passive: true });
+    addEventListener('resize', marcarPonto, { passive: true });
+
+    document.querySelectorAll('[data-periodo]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        periodoAtual = btn.dataset.periodo;
+        document.querySelectorAll('[data-periodo]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+        desenharPlanos();
+        atualizarSelo();
+      });
+    });
+
+    grade.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-plano]');
+      if (!btn) return;
+      planoAtual = PLANOS.find((p) => p.id === btn.dataset.plano) || planoAtual;
+      atualizarSelo();
+      if (window.WiseFitTracking) {
+        WiseFitTracking.evento('ViewContent', {
+          content_name: planoAtual.nome, content_ids: [planoAtual.id], content_type: 'product',
+          value: Number(precoDe(planoAtual, periodoAtual).toFixed(2)), currency: 'BRL'
+        });
+      }
+      document.getElementById('comecar').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => { const n = document.getElementById('campoNome'); if (n) n.focus({ preventScroll: true }); }, 650);
+    });
+  }
+
+  /* ==================================================================
+     PRÉ-CHECKOUT
+     LP -> n8n /pre-checkout -> checkout_id -> Lead + InitiateCheckout
+     na Meta com o MESMO event_id mandado ao n8n (deduplicação).
+     ================================================================== */
+  const WEBHOOK_PRE_CHECKOUT = 'https://n8n.growthmidias.com.br/webhook/pre-checkout-compuwise';
+  const PAGINA_COMPRA = '';   // preencher quando a página de compra existir
+
+  const form = document.getElementById('formPreCheckout');
+
+  if (form) {
+    const campoNome = document.getElementById('campoNome');
+    const campoEmail = document.getElementById('campoEmail');
+    const campoTelefone = document.getElementById('campoTelefone');
+    const caixaErro = document.getElementById('erroForm');
+    const codigo = document.getElementById('codigoCheckout');
+    const textoOk = document.getElementById('textoOk');
+    const rotuloEnviar = document.getElementById('rotuloEnviar');
+
+    const mascararTelefone = (v) => {
+      const d = v.replace(/\D/g, '').slice(0, 11);
+      if (d.length <= 2) return d.replace(/^(\d{0,2})/, '($1');
+      if (d.length <= 6) return d.replace(/^(\d{2})(\d{0,4})/, '($1) $2');
+      if (d.length <= 10) return d.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+      return d.replace(/^(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+    };
+    campoTelefone.addEventListener('input', (e) => { e.target.value = mascararTelefone(e.target.value); });
+
+    const soDigitos = (v) => (v || '').replace(/\D/g, '');
+    const validar = () => {
+      const erros = [];
+      const nome = campoNome.value.trim();
+      const email = campoEmail.value.trim();
+      const tel = soDigitos(campoTelefone.value);
+      const nomeOk = nome.length >= 3 && nome.includes(' ');
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+      const telOk = tel.length === 10 || tel.length === 11;
+      [[campoNome, nomeOk], [campoEmail, emailOk], [campoTelefone, telOk]].forEach(([el, ok]) => {
+        el.setAttribute('aria-invalid', String(!ok));
+        if (!ok) erros.push(el);
+      });
+      return { ok: erros.length === 0, primeiro: erros[0], nome, email, tel };
+    };
+
+    [campoNome, campoEmail, campoTelefone].forEach((el) => {
+      el.addEventListener('blur', () => { if (el.value.trim()) validar(); });
+      el.addEventListener('input', () => { if (el.getAttribute('aria-invalid') === 'true') validar(); });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      form.classList.remove('tem-erro'); caixaErro.textContent = '';
+
+      const v = validar();
+      if (!v.ok) {
+        form.classList.add('tem-erro');
+        caixaErro.textContent = 'Confira os campos destacados para continuar.';
+        v.primeiro.focus();
+        return;
+      }
+
+      const ctx = window.WiseFitTracking ? WiseFitTracking.contexto() : {};
+      const idEvento = window.WiseFitTracking ? WiseFitTracking.novoIdEvento() : String(Date.now());
+      const valor = Number(precoDe(planoAtual, periodoAtual).toFixed(2));
+
+      const dados = Object.assign({
+        nome: v.nome,
+        email: v.email,
+        telefone: v.tel,
+        plano: planoAtual.id,
+        plano_nome: planoAtual.nome,
+        plano_creditos: planoAtual.creditos,
+        periodo: periodoAtual,
+        valor_mensal: valor,
+        moeda: 'BRL',
+        event_id: idEvento,
+        event_source_url: location.href,
+        enviado_em: new Date().toISOString()
+      }, ctx);
+
+      form.classList.add('enviando');
+      rotuloEnviar.textContent = 'Enviando...';
+
+      let resposta = null;
+      try {
+        const r = await fetch(WEBHOOK_PRE_CHECKOUT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(dados)
+        });
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        const texto = await r.text();
+        try { resposta = texto ? JSON.parse(texto) : {}; } catch (err) { resposta = { bruto: texto }; }
+      } catch (err) {
+        form.classList.remove('enviando');
+        rotuloEnviar.textContent = 'Ir para o pagamento';
+        form.classList.add('tem-erro');
+        caixaErro.textContent = 'Não conseguimos enviar seus dados agora. Confira sua conexão e tente de novo.';
+        return;
+      }
+
+      const bloco = Array.isArray(resposta) ? (resposta[0] || {}) : (resposta || {});
+      const fonte = bloco.data || bloco.json || bloco;
+      const checkoutId = fonte.checkout_id || fonte.checkoutId || fonte.id || '';
+      const urlDoN8n = fonte.checkout_url || fonte.url || '';
+
+      if (window.WiseFitTracking) {
+        const carga = {
+          content_name: planoAtual.nome, content_ids: [planoAtual.id], content_type: 'product',
+          num_items: 1, value: valor, currency: 'BRL'
+        };
+        WiseFitTracking.evento('Lead', carga, idEvento);
+        WiseFitTracking.evento('InitiateCheckout', carga, idEvento);
+      }
+
+      form.classList.remove('enviando');
+      form.classList.add('ok');
+      if (codigo) {
+        codigo.textContent = checkoutId ? 'checkout_id: ' + checkoutId : '';
+        codigo.style.display = checkoutId ? '' : 'none';
+      }
+
+      const destino = urlDoN8n || (PAGINA_COMPRA && checkoutId
+        ? PAGINA_COMPRA + (PAGINA_COMPRA.includes('?') ? '&' : '?') + 'checkout_id=' + encodeURIComponent(checkoutId)
+        : '');
+
+      if (destino) {
+        if (textoOk) textoOk.textContent = 'Estamos levando você ao pagamento.';
+        setTimeout(() => { location.href = destino; }, 1200);
+      } else if (textoOk) {
+        textoOk.textContent = 'Recebemos seus dados. Em instantes entramos em contato com o link de pagamento.';
+      }
+    });
+  }
+
+})();
+</script>
+
+</body>
+</html>
