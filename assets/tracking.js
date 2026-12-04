@@ -28,7 +28,7 @@
   /* ---------------------------------------------------------------------
      CONFIGURAÇÃO — preencher antes de subir
      --------------------------------------------------------------------- */
-  var PIXEL_ID = '';          // ex.: '1234567890123456'. Vazio = Pixel desligado.
+  var PIXEL_ID = '2180028882621504'; // pixel "Wisefit" (BM Zênite, conta CA - Wisefit). Vazio = Pixel desligado.
   var DIAS_FBC = 90;          // janela de atribuição do clique
   var GA4_ID = 'G-STPR77NZGB'; // fluxo web da propriedade Wisefit (só para ler o cookie da sessão)
 
