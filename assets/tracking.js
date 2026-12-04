@@ -37,6 +37,25 @@
   var COOKIE_FBP = '_fbp';
   var COOKIE_FBC = '_fbc';
   var CHAVE_UTM = 'wf_utm';
+  var CHAVE_TESTE = 'wf_teste';
+
+  /* ---------- modo teste ----------
+     Liga com ?wf_teste=TEST12345 (o código da aba "Testar eventos" da Meta)
+     ou ?wf_teste=1. Vale para a aba inteira (LP -> checkout -> status).
+     Desliga com ?wf_teste=sair. No modo teste:
+       - aparece um painel no canto da tela com cada evento disparado;
+       - o GA4 recebe debug_mode (aparece no DebugView);
+       - o pré-checkout vai marcado como teste e com o código da Meta, e o
+         n8n manda a CAPI com test_event_code (não conta como evento real). */
+  function lerModoTeste() {
+    var v = new URLSearchParams(location.search).get('wf_teste');
+    try {
+      if (v === 'sair' || v === '0') { sessionStorage.removeItem(CHAVE_TESTE); return ''; }
+      if (v) { sessionStorage.setItem(CHAVE_TESTE, v); return v; }
+      return sessionStorage.getItem(CHAVE_TESTE) || '';
+    } catch (e) { return v && v !== 'sair' ? v : ''; }
+  }
+  var modoTeste = lerModoTeste();
 
   /* ---------- cookies ---------- */
 
@@ -147,6 +166,10 @@
     CAMPOS_UTM.forEach(function (k) { ctx[k] = utms[k] || ''; });
     ctx.ga_client_id = gaClientId();
     ctx.ga_session_id = gaSessionId();
+    if (modoTeste) {
+      ctx.teste = true;
+      ctx.test_event_code = /^TEST/i.test(modoTeste) ? modoTeste : '';
+    }
     return ctx;
   }
 
@@ -194,6 +217,7 @@
       window.dataLayer.push({ ecommerce: null });   // limpa o objeto do evento anterior
       window.dataLayer.push({
         event: ga,
+        debug_mode: modoTeste ? true : undefined,
         event_id: id,
         meta_event: nome,
         ecommerce: {
@@ -215,6 +239,7 @@
     var id = idEvento || novoIdEvento();
     historico.push({ evento: nome, event_id: id, dados: dados || {}, em: new Date().toISOString() });
     if (historico.length > 40) historico.shift();
+    if (modoTeste) setTimeout(desenharPainel, 0);
     if (window.fbq) {
       try { window.fbq('track', nome, dados || {}, { eventID: id }); } catch (e) { /* nunca derrubar a página por causa do pixel */ }
     }
@@ -223,6 +248,41 @@
   }
 
   /* ---------- sobe ---------- */
+
+  /* ---------- painel do modo teste ---------- */
+
+  function desenharPainel() {
+    if (!modoTeste || !document.body) return;
+    var p = document.getElementById('wf-painel-teste');
+    if (!p) {
+      p = document.createElement('div');
+      p.id = 'wf-painel-teste';
+      p.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:2147483647;width:330px;max-height:46vh;overflow:auto;' +
+        'background:rgba(2,28,64,.96);color:#fff;font:12px/1.45 ui-monospace,Consolas,monospace;padding:10px 12px;' +
+        'border:2px solid #f5c400;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.4)';
+      document.body.appendChild(p);
+    }
+    var esc = function (t) { return String(t == null ? '' : t).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); };
+    var linhas = historico.slice().reverse().map(function (h) {
+      var v = h.dados && h.dados.value != null ? ' · R$ ' + h.dados.value : '';
+      return '<div style="border-top:1px solid rgba(255,255,255,.15);padding:4px 0">' +
+        '<b>' + esc(h.evento) + '</b> → GA4 <i>' + esc(MAPA_GA4[h.evento] || '-') + '</i>' + esc(v) +
+        '<br><span style="opacity:.7">id ' + esc(h.event_id) + ' · ' + esc(h.em.slice(11, 19)) + '</span></div>';
+    }).join('');
+    p.innerHTML = '<div style="color:#f5c400;font-weight:700">MODO TESTE · ' + esc(modoTeste) + '</div>' +
+      '<div>Pixel: ' + (window.fbq && PIXEL_ID ? 'ligado' : 'desligado') +
+      ' · GTM: ' + (window.google_tag_manager ? 'ok' : 'carregando') + '</div>' +
+      '<div>GA4 client_id: ' + esc(gaClientId() || '(ainda sem cookie)') + '</div>' +
+      '<div>UTM: ' + esc([utms.utm_source, utms.utm_campaign].filter(Boolean).join(' / ') || '(nenhuma)') + '</div>' +
+      (linhas || '<div style="opacity:.7;padding-top:4px">nenhum evento ainda (PageView vai direto do Pixel)</div>') +
+      '<div style="opacity:.6;padding-top:4px">sair: ?wf_teste=sair</div>';
+  }
+
+  if (modoTeste) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', desenharPainel);
+    else desenharPainel();
+    setTimeout(desenharPainel, 2500);   // atualiza GTM/GA4 depois que carregam
+  }
 
   var temPixel = carregarPixel();
   if (temPixel) {
@@ -236,6 +296,7 @@
     fbp: function () { return fbp || ''; },
     fbc: function () { return fbc || ''; },
     pixelAtivo: function () { return !!window.fbq && !!PIXEL_ID; },
+    modoTeste: function () { return modoTeste; },
     historico: function () { return historico.slice(); },
     gaClientId: gaClientId,
     gaSessionId: gaSessionId
