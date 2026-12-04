@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     { "source": "/checkout/status", "destination": "/checkout-status.html" },
-    { "source": "/checkout/:slug((trial|starter|popular|escala)-(mensal|trimestral|semestral|anual))", "destination": "/checkout.html" },
+    { "source": "/checkout/:slug((?:trial|starter|popular|escala)-(?:mensal|trimestral|semestral|anual))", "destination": "/checkout.html" },
     { "source": "/checkout/:resto*", "destination": "/checkout.html" }
   ],
   "headers": [
