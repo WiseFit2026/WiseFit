@@ -28,7 +28,7 @@ const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
    com os ids dos planos de produção — senão estes ids de teste não vão ser encontrados.
    Faltam escala-semestral e escala-anual: o Mercado Pago recusa assinatura acima de R$ 4.000. */
 const PLANOS_TESTE = {
-  'trial-mensal': 'a7bac1067d114d168c6631e5ddf64df0',
+  'trial-mensal': '0370b4bebd554b5bbf71bb9914967282',   // TEMPORÁRIO: plano de PRODUÇÃO de R$ 5 para o teste real (04/12). Voltar para 'a7bac1067d114d168c6631e5ddf64df0'.
   'trial-trimestral': '247eb7f0d73941e49cfe1114b4b0d52b',
   'trial-semestral': '4f167a2f9930473286a5263d4d5317c2',
   'trial-anual': '8f61efd2c6684dadb03e0c6895c8c4de',
