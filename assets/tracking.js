@@ -11,6 +11,11 @@
                      evita o evento ser contado duas vezes (deduplicação).
      user_agent .... lido do browser; o IP o n8n pega da própria requisição.
      UTMs .......... gravados em primeiro toque e mantidos pela sessão.
+     dataLayer ..... cada evento também vai para o GTM, já no formato do GA4
+                     (select_item, generate_lead, begin_checkout,
+                     add_payment_info, subscribe). O GA4 é configurado no GTM.
+     ga_client_id .. lido do cookie _ga e enviado no pré-checkout, para o n8n
+                     mandar a compra aprovada ao GA4 na mesma sessão/origem.
 
    O arquivo não assume que o Pixel existe: se o PIXEL_ID não estiver
    preenchido, ele só coleta o contexto e não dispara nada. Nada aqui pode
@@ -25,6 +30,7 @@
      --------------------------------------------------------------------- */
   var PIXEL_ID = '';          // ex.: '1234567890123456'. Vazio = Pixel desligado.
   var DIAS_FBC = 90;          // janela de atribuição do clique
+  var GA4_ID = 'G-STPR77NZGB'; // fluxo web da propriedade Wisefit (só para ler o cookie da sessão)
 
   /* --------------------------------------------------------------------- */
 
@@ -139,6 +145,8 @@
       fuso: (Intl.DateTimeFormat().resolvedOptions().timeZone) || ''
     };
     CAMPOS_UTM.forEach(function (k) { ctx[k] = utms[k] || ''; });
+    ctx.ga_client_id = gaClientId();
+    ctx.ga_session_id = gaSessionId();
     return ctx;
   }
 
@@ -149,6 +157,60 @@
      desligado, quando nada aparece no Gerenciador de Eventos. */
   var historico = [];
 
+  /* ---------- GA4: ids do navegador (cookies do Google tag) ---------- */
+
+  function gaClientId() {
+    var v = lerCookie('_ga');                 // GA1.1.123456789.1700000000
+    if (!v) return '';
+    var p = v.split('.');
+    return p.length >= 4 ? p.slice(-2).join('.') : '';
+  }
+
+  function gaSessionId() {
+    var v = lerCookie('_ga_' + GA4_ID.replace(/^G-/, ''));
+    if (!v) return '';                        // GS1.1.1700000000.3... ou GS2.1.s1700000000$o3...
+    var m = v.match(/^GS\d\.\d\.s?(\d+)/);
+    return m ? m[1] : '';
+  }
+
+  /* ---------- GTM: espelho de cada evento no dataLayer ---------- */
+
+  var MAPA_GA4 = {
+    ViewContent: 'select_item',
+    Lead: 'generate_lead',
+    InitiateCheckout: 'begin_checkout',
+    AddPaymentInfo: 'add_payment_info',
+    Subscribe: 'subscribe'
+  };
+
+  function paraDataLayer(nome, dados, id) {
+    var ga = MAPA_GA4[nome];
+    if (!ga) return;
+    var d = dados || {};
+    var ids = d.content_ids || [];
+    var valor = Number(d.value) || 0;
+    try {
+      window.dataLayer = window.dataLayer || [];
+      window.dataLayer.push({ ecommerce: null });   // limpa o objeto do evento anterior
+      window.dataLayer.push({
+        event: ga,
+        event_id: id,
+        meta_event: nome,
+        ecommerce: {
+          currency: d.currency || 'BRL',
+          value: valor,
+          items: [{
+            item_id: ids[0] || '',
+            item_name: d.content_name || '',
+            item_category: 'Assinatura',
+            price: valor,
+            quantity: 1
+          }]
+        }
+      });
+    } catch (e) { /* nunca derrubar a página por causa do GTM */ }
+  }
+
   function evento(nome, dados, idEvento) {
     var id = idEvento || novoIdEvento();
     historico.push({ evento: nome, event_id: id, dados: dados || {}, em: new Date().toISOString() });
@@ -156,6 +218,7 @@
     if (window.fbq) {
       try { window.fbq('track', nome, dados || {}, { eventID: id }); } catch (e) { /* nunca derrubar a página por causa do pixel */ }
     }
+    paraDataLayer(nome, dados, id);
     return id;
   }
 
@@ -173,6 +236,8 @@
     fbp: function () { return fbp || ''; },
     fbc: function () { return fbc || ''; },
     pixelAtivo: function () { return !!window.fbq && !!PIXEL_ID; },
-    historico: function () { return historico.slice(); }
+    historico: function () { return historico.slice(); },
+    gaClientId: gaClientId,
+    gaSessionId: gaSessionId
   };
 })(window, document);
