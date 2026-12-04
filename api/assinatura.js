@@ -28,7 +28,7 @@ const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
    Faltam escala-semestral e escala-anual: o Mercado Pago recusa assinatura acima de R$ 4.000
    ("Cannot pay an amount greater than R$ 4000.00"), também em produção. */
 const PLANOS_PADRAO = {
-  'trial-mensal': 'f76d43462a1344a2afbf7a2097a73991',
+  'trial-mensal': '5c501dc8e26d408aaac2c57748cb2d46', // TEMPORÁRIO: plano de teste R$ 1,00. Voltar para 'f76d43462a1344a2afbf7a2097a73991' (R$ 49) depois do teste.
   'trial-trimestral': 'e0190a39a6c940409f966fee849cbad5',
   'trial-semestral': '7f251e7bb49840bcb24a940a551dabde',
   'trial-anual': 'cd679fbcfdb043b895743a9820b4b931',
