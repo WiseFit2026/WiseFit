@@ -40,7 +40,7 @@ async function existentes() {
   for (;;) {
     const pagina = await mp('/preapproval_plan/search?limit=100&offset=' + offset);
     const lista = pagina.results || [];
-    lista.forEach((p) => { if (p.reason) mapa.set(p.reason, p.id); });
+    lista.forEach((p) => { if (p.reason && p.status === 'active') mapa.set(p.reason, p.id); });   // ignora planos cancelados
     offset += lista.length;
     if (!lista.length || offset >= (pagina.paging && pagina.paging.total ? pagina.paging.total : 0)) break;
   }
