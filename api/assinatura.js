@@ -23,6 +23,27 @@ const PERIODOS = ['mensal', 'trimestral', 'semestral', 'anual'];
 const RE_UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/* Planos da conta de TESTE do Mercado Pago (criados em 04/12/2026 por scripts/criar-planos-mp.js).
+   Usados só quando MP_PLANOS não está definida na Vercel. Em produção, definir MP_PLANOS
+   com os ids dos planos de produção — senão estes ids de teste não vão ser encontrados.
+   Faltam escala-semestral e escala-anual: o Mercado Pago recusa assinatura acima de R$ 4.000. */
+const PLANOS_TESTE = {
+  'trial-mensal': 'a7bac1067d114d168c6631e5ddf64df0',
+  'trial-trimestral': '247eb7f0d73941e49cfe1114b4b0d52b',
+  'trial-semestral': '4f167a2f9930473286a5263d4d5317c2',
+  'trial-anual': '8f61efd2c6684dadb03e0c6895c8c4de',
+  'starter-mensal': '0abb4ee435324b76931d93462ba21889',
+  'starter-trimestral': 'adef2acb16b54784a2538c2dfa5954bc',
+  'starter-semestral': '529230ce8db94dc3ba2cb14498a79bfe',
+  'starter-anual': 'cf65a574e7024bfebeb7b4bf0bd81ad9',
+  'popular-mensal': 'b564b919900a4b1384be736207baa548',
+  'popular-trimestral': '43c0ce19c4fb49568b9f34a172778b1f',
+  'popular-semestral': '1f861165c6a54ea084e15a0f5c39e02b',
+  'popular-anual': '51e52e857d6b46fcb4a79dfb09624ce7',
+  'escala-mensal': 'ddbc6e1570384aa1a11928f1126dbf19',
+  'escala-trimestral': 'f379c4d7462e4eca9ede63ce613a0aa5'
+};
+
 function lerCorpo(req) {
   const b = req.body;
   if (!b) return {};
@@ -54,7 +75,7 @@ module.exports = async function handler(req, res) {
 
   /* ---- 2. o id do plano vem do servidor, nunca da página ---- */
   let tabela;
-  try { tabela = JSON.parse(process.env.MP_PLANOS || '{}'); }
+  try { tabela = process.env.MP_PLANOS ? JSON.parse(process.env.MP_PLANOS) : PLANOS_TESTE; }
   catch (e) {
     console.error('MP_PLANOS não é um JSON válido');
     return res.status(500).json({ ok: false, erros: ['configuracao'] });
