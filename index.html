@@ -1094,6 +1094,7 @@ img{display:block;max-width:100%}
 .campo input[aria-invalid="true"]{box-shadow:inset 0 0 0 1.5px #FF7B8A}
 .campo em{display:none;margin-top:.45em;font-style:normal;font-size:clamp(.6875rem,.78vw,.9375rem);color:#FF9DA8}
 .campo input[aria-invalid="true"] ~ em{display:block}
+.mel{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .form .btn{width:100%;justify-content:space-between;margin-top:clamp(8px,.73vw,14px)}
 .form__nota{margin:clamp(14px,1.15vw,22px) 0 0;font-size:clamp(.6875rem,.78vw,.9375rem);line-height:1.6;color:rgba(197,219,249,.62)}
 .form__erro{
@@ -1672,6 +1673,11 @@ img{display:block;max-width:100%}
             <em>Informe DDD e número.</em>
           </label>
 
+          <!-- isca anti-robô: ninguém vê, robô preenche -->
+          <label class="mel" aria-hidden="true">
+            Site<input type="text" name="website" id="campoSite" tabindex="-1" autocomplete="off">
+          </label>
+
           <button type="submit" class="btn btn--primary btn--plano pill pill--solid" id="botaoEnviar">
             <span id="rotuloEnviar">Ir para o pagamento</span>
             <span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
@@ -1772,6 +1778,7 @@ img{display:block;max-width:100%}
 </footer>
 
 
+<script src="assets/planos.js"></script>
 <script>
 (() => {
   'use strict';
@@ -2053,24 +2060,15 @@ img{display:block;max-width:100%}
      Matriz de preços informada pelo cliente. O destaque fica no
      Starter: é o que a própria matriz marca como mais escolhido.
      ================================================================== */
-  const PLANOS = [
-    { id: 'trial',   nome: 'Trial',   creditos: 10,  preco: 49,   fotos: 10,  videos: 2,   nota: 'Para você testar e ver se gosta' },
-    { id: 'starter', nome: 'Starter', creditos: 50,  preco: 159,  fotos: 50,  videos: 8,   nota: 'Ideal para começar', destaque: true, selo: 'Mais escolhido' },
-    { id: 'popular', nome: 'Popular', creditos: 200, preco: 519,  fotos: 200, videos: 40,  nota: 'Melhor custo para começar a escalar' },
-    { id: 'escala',  nome: '500',     creditos: 500, preco: 1119, fotos: 500, videos: 100, nota: 'Para catálogos maiores' }
-  ];
-  const PERIODOS = {
-    mensal:     { rotulo: 'mensal',     desconto: 0 },
-    trimestral: { rotulo: 'trimestral', desconto: .20 },
-    semestral:  { rotulo: 'semestral',  desconto: .30 },
-    anual:      { rotulo: 'anual',      desconto: .40 }
-  };
+  const PL = window.WiseFitPlanos;
+  const PLANOS = PL.PLANOS;
+  const PERIODOS = PL.CICLOS;      /* mesma forma de antes, com meses e texto a mais */
 
   let periodoAtual = 'mensal';
   let planoAtual = PLANOS.find((p) => p.destaque) || PLANOS[0];
 
-  const dinheiro = (v) => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const precoDe = (p, per) => p.preco * (1 - PERIODOS[per].desconto);
+  const dinheiro = PL.dinheiro;
+  const precoDe = PL.precoMensal;   /* valor por mês, já com o desconto do período */
 
   const grade = document.getElementById('gradePlanos');
   const seta = '<span class="btn__icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>';
@@ -2188,7 +2186,6 @@ img{display:block;max-width:100%}
      na Meta com o MESMO event_id mandado ao n8n (deduplicação).
      ================================================================== */
   const WEBHOOK_PRE_CHECKOUT = 'https://n8n.growthmidias.com.br/webhook/pre-checkout-compuwise';
-  const PAGINA_COMPRA = '';   // preencher quando a página de compra existir
 
   const form = document.getElementById('formPreCheckout');
 
@@ -2233,6 +2230,7 @@ img{display:block;max-width:100%}
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (document.getElementById('campoSite').value) return;   // robô: some em silêncio
       form.classList.remove('tem-erro'); caixaErro.textContent = '';
 
       const v = validar();
@@ -2286,7 +2284,18 @@ img{display:block;max-width:100%}
       const bloco = Array.isArray(resposta) ? (resposta[0] || {}) : (resposta || {});
       const fonte = bloco.data || bloco.json || bloco;
       const checkoutId = fonte.checkout_id || fonte.checkoutId || fonte.id || '';
-      const urlDoN8n = fonte.checkout_url || fonte.url || '';
+
+      /* O checkout_id nao pode se perder entre as paginas. Vai na URL E na
+         sessao: a URL cobre o caminho normal, a sessao cobre recarregar,
+         voltar ou perder o parametro no meio do caminho. */
+      try {
+        sessionStorage.setItem('wf_checkout', JSON.stringify({
+          checkout_id: checkoutId, event_id: idEvento,
+          plano: planoAtual.id, periodo: periodoAtual,
+          nome: v.nome, email: v.email, telefone: v.tel,
+          criado_em: Date.now()
+        }));
+      } catch (err) { /* storage bloqueado: a URL ainda leva o id */ }
 
       if (window.WiseFitTracking) {
         const carga = {
@@ -2304,13 +2313,17 @@ img{display:block;max-width:100%}
         codigo.style.display = checkoutId ? '' : 'none';
       }
 
-      const destino = urlDoN8n || (PAGINA_COMPRA && checkoutId
-        ? PAGINA_COMPRA + (PAGINA_COMPRA.includes('?') ? '&' : '?') + 'checkout_id=' + encodeURIComponent(checkoutId)
-        : '');
+      /* uma das 16 URLs fixas: /checkout/starter-trimestral?checkout_id=... */
+      const destino = checkoutId
+        ? '/checkout/' + PL.slugDe(planoAtual.id, periodoAtual) + '?checkout_id=' + encodeURIComponent(checkoutId)
+        : '';
 
       if (destino) {
+        /* nenhuma tela intermediaria: a pessoa sai do formulario direto para o
+           cartao. O painel de "dados recebidos" so' aparece se o redirecionamento
+           nao tiver para onde ir. */
         if (textoOk) textoOk.textContent = 'Estamos levando você ao pagamento.';
-        setTimeout(() => { location.href = destino; }, 1200);
+        location.href = destino;
       } else if (textoOk) {
         textoOk.textContent = 'Recebemos seus dados. Em instantes entramos em contato com o link de pagamento.';
       }

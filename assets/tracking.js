@@ -144,8 +144,15 @@
 
   /* ---------- disparo de evento ---------- */
 
+  /* Histórico dos últimos eventos desta página. Serve para conferir no
+     console o que disparou e com que event_id — inclusive com o Pixel
+     desligado, quando nada aparece no Gerenciador de Eventos. */
+  var historico = [];
+
   function evento(nome, dados, idEvento) {
     var id = idEvento || novoIdEvento();
+    historico.push({ evento: nome, event_id: id, dados: dados || {}, em: new Date().toISOString() });
+    if (historico.length > 40) historico.shift();
     if (window.fbq) {
       try { window.fbq('track', nome, dados || {}, { eventID: id }); } catch (e) { /* nunca derrubar a página por causa do pixel */ }
     }
@@ -165,6 +172,7 @@
     novoIdEvento: novoIdEvento,
     fbp: function () { return fbp || ''; },
     fbc: function () { return fbc || ''; },
-    pixelAtivo: function () { return !!window.fbq && !!PIXEL_ID; }
+    pixelAtivo: function () { return !!window.fbq && !!PIXEL_ID; },
+    historico: function () { return historico.slice(); }
   };
 })(window, document);

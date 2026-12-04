@@ -1,12 +1,17 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    { "source": "/checkout/status", "destination": "/checkout-status.html" },
+    { "source": "/checkout/:slug((trial|starter|popular|escala)-(mensal|trimestral|semestral|anual))", "destination": "/checkout.html" },
+    { "source": "/checkout/:resto*", "destination": "/checkout.html" }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)\\.(webp|png|ico|jpg|svg|mp4)",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     },
     {
-      "source": "/assets/tracking.js",
+      "source": "/assets/(tracking|planos)\\.js",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {

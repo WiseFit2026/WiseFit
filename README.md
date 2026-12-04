@@ -1,55 +1,92 @@
-# WiseFit — landing page
+# WiseFit — landing page + checkout de assinatura
 
-Página estática da landing do **WiseFit** (Compuwise). Um único `index.html`
-com o CSS e o JS embutidos, mais a pasta `assets/`. Não tem build, não tem
-dependência, não precisa de Node.
+Site estático com uma função serverless. Sem build, sem dependência.
+Pagamento pelo **Mercado Pago (Assinaturas)**: cobra o **período inteiro** e
+renova a cada período (trimestral = 3 meses de uma vez, a cada 3 meses).
 
-## Deploy na Vercel
-
-1. Suba este conteúdo num repositório.
-2. Na Vercel: **Add New → Project → Import** o repositório.
-3. Framework Preset: **Other**. Build Command: vazio. Output Directory: vazio
-   (a raiz já é o site).
-4. Deploy.
-
-O `vercel.json` só define cabeçalhos de cache e duas proteções de resposta.
-
-## Antes de ligar tráfego: dois campos a preencher
-
-| Arquivo | Campo | O que acontece hoje |
-|---|---|---|
-| `assets/tracking.js` | `PIXEL_ID` | vazio = Pixel desligado. Nada quebra, mas nenhum evento sai do navegador. |
-| `index.html` | `PAGINA_COMPRA` | vazio = após o envio o formulário mostra "entramos em contato" em vez de levar ao pagamento. |
-
-`PAGINA_COMPRA` pode ficar vazio se o próprio webhook do n8n devolver um
-`checkout_url` — a página usa esse campo quando ele existe.
-
-## Como o formulário funciona
-
-`index.html` faz `POST` em `https://n8n.growthmidias.com.br/webhook/pre-checkout-compuwise`
-e espera de volta um `checkout_id` (aceita também `checkoutId` ou `id`).
-O `event_id` enviado no payload é o **mesmo** usado no Pixel — é o que deduplica
-o evento entre navegador e CAPI.
-
-> Esse endpoint é chamado pelo navegador, logo é público por natureza. Ele não
-> tem autenticação: vale proteger no n8n (token no cabeçalho + limite por IP)
-> antes de rodar mídia, senão a tabela `pre_checkout` aceita qualquer POST.
-
-## Trocar o vídeo
-
-Em `index.html`, procure `PLACEHOLDER` e substitua o bloco
-`<div class="video" id="videoWiseFit">` por:
-
-```html
-<div class="video">
-  <video controls playsinline poster="assets/video-capa.jpg">
-    <source src="assets/wisefit.mp4" type="video/mp4">
-  </video>
-</div>
+```
+index.html                  a landing page
+checkout.html               atende as 16 URLs /checkout/{plano}-{periodo}
+checkout-status.html        /checkout/status
+api/assinatura.js           cria a assinatura no MP (usa o Access Token)
+scripts/criar-planos-mp.js  cria os 16 planos no MP, uma vez
+assets/planos.js            matriz de planos — fonte única de tudo
+assets/tracking.js          Pixel + CAPI (_fbp, _fbc, UTMs, event_id)
+vercel.json                 rewrites das rotas + cabeçalhos
 ```
 
-## Planos
+## 1. Deploy
 
-A matriz de preços vive no array `PLANOS`, no script do `index.html`.
-A flag `destaque: true` define qual cartão recebe o destaque visual (hoje o
-Starter) e `PERIODOS` guarda os descontos por período.
+Add New → Project → importa o repositório → Framework Preset **Other**,
+Build Command e Output Directory **vazios**. A Vercel detecta `api/` sozinha.
+As rotas de checkout dependem dos `rewrites` do `vercel.json`.
+
+## 2. Credenciais
+
+Só a **Public Key** mora no código — ela é pública por natureza, qualquer um
+a vê no código-fonte da página. Hoje está a de **teste**, em
+`CHAVE_PUBLICA_MP`, no topo do script de `checkout.html`; a de produção está
+no comentário logo acima, para trocar numa linha quando o teste ponta a ponta
+for aprovado.
+
+Todo o resto vai para **Vercel → Settings → Environment Variables**, nunca
+para o repositório:
+
+| Nome | Conteúdo | Ambiente |
+|---|---|---|
+| `MP_ACCESS_TOKEN` | Access Token do Mercado Pago | o de teste em **Preview**, o de produção em **Production** |
+| `MP_PLANOS` | JSON com as 16 chaves `{plano}-{periodo}` → `preapproval_plan_id` | idem |
+
+O `.gitignore` já barra `.env`, `*secret*`, `*credenciais*` e `API*.txt`.
+
+## 3. Criar os 16 planos no Mercado Pago (uma vez)
+
+```bash
+MP_ACCESS_TOKEN=... BACK_URL=https://seu-dominio node scripts/criar-planos-mp.js
+```
+
+Sem `--aplicar` ele só mostra o que faria. Confira frequência e valor de cada
+plano e rode de novo com `--aplicar`. Ele lista o que já existe e reaproveita
+pelo `reason`, então rodar duas vezes não duplica. No fim imprime o JSON
+pronto para colar em `MP_PLANOS`.
+
+Comece pelo Access Token de **teste**. Produção só depois do teste aprovado.
+
+## 4. A jornada
+
+```
+LP → pré-checkout (n8n) → checkout_id → /checkout/{plano}-{periodo}?checkout_id=…
+   → Card Payment Brick → POST /api/assinatura → /checkout/status?…
+```
+
+Sem tela intermediária: ao enviar o formulário a pessoa cai direto no cartão,
+com nome e e-mail já preenchidos.
+
+O `checkout_id` (UUID v4) viaja na query string **e** no `sessionStorage`.
+Se faltar, o checkout não mostra o cartão: pede os dados antes, para que
+nenhuma assinatura nasça sem id. Ele vira o `external_reference` da assinatura
+— **é o que liga a venda ao formulário**. Se esse campo não for o `checkout_id`,
+o rastreamento quebra.
+
+## 5. Planos
+
+Tudo em `assets/planos.js`. Os ids (`trial`, `starter`, `popular`, `escala`) e
+os períodos (`mensal`, `trimestral`, `semestral`, `anual`) são **contrato**:
+aparecem nas 16 URLs, no corpo de `/api/assinatura` e nas chaves de `MP_PLANOS`.
+Não renomear. O plano "500" tem id `escala`; o cliente só vê o nome.
+
+## 6. Testar
+
+Janela anônima, sem login no Mercado Pago. Cartões de teste, CVV `123`,
+validade futura. O nome do titular define o resultado: `APRO` aprova,
+`OTHE` recusa, `CONT` deixa pendente.
+
+No console, `WiseFitTracking.historico()` lista os eventos que a página
+disparou e com que `event_id` — funciona mesmo com o Pixel desligado.
+
+Sem rewrites (abrindo o arquivo direto), use `checkout.html?p=starter-trimestral`.
+
+## 7. Trocar o vídeo da LP
+
+Procure `PLACEHOLDER` no `index.html` e troque o bloco `<div class="video">`
+por um `<video>` apontando para `assets/wisefit.mp4`.

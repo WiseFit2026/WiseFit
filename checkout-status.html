@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#021C40">
+<meta name="robots" content="noindex,nofollow">
+<title>Status da assinatura | Wise Fit</title>
+
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<!-- tracking.js NAO pode ser defer aqui: script defer roda depois dos
+     scripts sincronos do fim do body, e estas paginas disparam evento JA' no
+     carregamento (InitiateCheckout e Subscribe). Ele desce para junto dos
+     outros, antes do script da pagina. -->
+
+<style>
+:root{
+  --wf-body:#C5DBF9; --wf-eyebrow:#8AC0FF; --wf-ghost:#9FC8FF;
+  --wf-acento:#00CDD5;
+  --wf-grad-key:linear-gradient(90deg,#C6D9FC 0%,#AFCAFA 10%,#79ADFA 26%,#2C8BF9 42%,#0B7FEF 52%,#0A5CCF 76%,#0A3FAD 100%);
+  --wf-font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  --wf-ease:cubic-bezier(.22,.61,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;min-height:100svh;background:#010A18;color:#fff;font-family:var(--wf-font);
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  display:flex;flex-direction:column;overflow-x:hidden;
+}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;background:radial-gradient(120% 70% at 50% 0%,rgba(10,70,170,.22),transparent 68%)}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+.oculto{display:none!important}
+:focus-visible{outline:2px solid var(--wf-eyebrow);outline-offset:3px;border-radius:4px}
+
+.topo{
+  position:relative;padding:clamp(14px,1.56vw,26px) clamp(18px,5.625vw,108px);
+  box-shadow:inset 0 -1px 0 rgba(138,192,255,.14);
+  background-color:rgba(4,16,34,.55);backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);
+}
+.marca{display:inline-flex;align-items:center;gap:clamp(8px,.83vw,16px)}
+.marca img{width:clamp(112px,9vw,168px);height:auto}
+.marca span{font-weight:300;font-size:clamp(.75rem,1vw,1.125rem);letter-spacing:.025em}
+.marca span::before{content:'|';opacity:.5;margin-right:.45em}
+
+.palco{position:relative;flex:1 1 auto;display:grid;place-items:center;padding:clamp(30px,5vw,90px) clamp(18px,5.625vw,108px)}
+.cartao{
+  width:100%;max-width:640px;text-align:center;
+  padding:clamp(28px,3.13vw,60px) clamp(22px,2.6vw,50px);
+  border-radius:clamp(18px,1.46vw,28px);
+  background:linear-gradient(165deg,rgba(18,52,112,.46),rgba(6,20,46,.34));
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.18),0 36px 80px rgba(0,8,22,.5);
+}
+.icone{
+  width:clamp(62px,4.69vw,88px);height:clamp(62px,4.69vw,88px);
+  margin:0 auto clamp(18px,1.56vw,30px);display:grid;place-items:center;border-radius:50%;
+}
+.icone svg{width:44%;height:44%}
+.icone--ok{background:rgba(0,205,213,.14);color:var(--wf-acento);box-shadow:inset 0 0 0 1px rgba(0,205,213,.45),0 18px 44px rgba(0,205,213,.18)}
+.icone--espera{background:rgba(255,196,84,.13);color:#FFC454;box-shadow:inset 0 0 0 1px rgba(255,196,84,.4)}
+.icone--nao{background:rgba(255,123,138,.13);color:#FF9DA8;box-shadow:inset 0 0 0 1px rgba(255,123,138,.4)}
+
+h1{margin:0;font-size:clamp(1.5rem,2.6vw,2.625rem);font-weight:400;line-height:1.14;letter-spacing:-.04em;text-wrap:balance}
+h1 b{font-weight:900;background:var(--wf-grad-key);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.recado{margin:clamp(14px,1.15vw,22px) auto 0;max-width:46ch;font-size:clamp(.9375rem,1.04vw,1.1875rem);line-height:1.65;color:var(--wf-body)}
+.resumo{
+  margin:clamp(22px,1.98vw,38px) auto 0;padding:clamp(14px,1.15vw,22px);
+  border-radius:clamp(12px,.94vw,18px);background:rgba(4,16,34,.5);
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.16);
+  display:grid;gap:.45em;font-size:clamp(.75rem,.83vw,.9375rem);color:var(--wf-body);
+}
+.resumo b{font-weight:700;color:#fff}
+.resumo code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95em;color:rgba(197,219,249,.72);overflow-wrap:anywhere}
+
+.acoes{display:flex;flex-wrap:wrap;gap:clamp(10px,1.04vw,20px);justify-content:center;margin-top:clamp(24px,2.08vw,40px)}
+.btn{
+  display:inline-flex;align-items:center;gap:clamp(8px,.83vw,16px);
+  height:clamp(46px,3.02vw,54px);padding-inline:clamp(18px,1.56vw,30px) clamp(5px,.42vw,8px);
+  border-radius:999px;font-size:clamp(.8125rem,.94vw,1.0625rem);font-weight:700;
+  transition:transform .3s var(--wf-ease),box-shadow .3s var(--wf-ease);
+}
+.btn:hover{transform:translateY(-2px)}
+.btn__icone{flex:0 0 auto;display:grid;place-items:center;width:clamp(30px,1.88vw,36px);height:clamp(30px,1.88vw,36px);border-radius:50%}
+.btn__icone svg{width:46%;height:46%}
+.btn--cheio{background:#fff;color:#0071E5;box-shadow:0 14px 32px rgba(0,16,40,.3)}
+.btn--cheio .btn__icone{background:#DCEBFF;color:#0071E5}
+.btn--vidro{
+  color:var(--wf-ghost);font-weight:500;
+  background-image:linear-gradient(90deg,rgba(6,75,188,.26),rgba(18,36,62,.33) 50%,rgba(6,76,189,.4));
+  backdrop-filter:blur(16px) saturate(150%);-webkit-backdrop-filter:blur(16px) saturate(150%);
+  box-shadow:inset 0 0 0 1px rgba(159,200,255,.22);
+}
+.btn--vidro .btn__icone{background:rgba(190,217,255,.22);color:#CFE4FF}
+
+.rodape{
+  position:relative;padding:clamp(20px,1.88vw,36px) clamp(18px,5.625vw,108px);
+  display:flex;gap:clamp(12px,1.56vw,30px);flex-wrap:wrap;
+  font-size:clamp(.6875rem,.78vw,.875rem);color:rgba(197,219,249,.6);
+  box-shadow:inset 0 1px 0 rgba(138,192,255,.1);
+}
+.rodape a{color:rgba(197,219,249,.85);border-bottom:1px solid rgba(197,219,249,.25)}
+.rodape a:hover{color:#fff}
+</style>
+</head>
+
+<body>
+
+<header class="topo">
+  <a class="marca" href="/#inicio" aria-label="WiseFit, por Compuwise">
+    <img src="/assets/logo-compuwise.webp" alt="Compuwise" width="510" height="78">
+    <span>WiseFit</span>
+  </a>
+</header>
+
+<main class="palco">
+  <section class="cartao" role="status" aria-live="polite">
+    <div class="icone" id="icone" aria-hidden="true"></div>
+    <h1 id="titulo">&nbsp;</h1>
+    <p class="recado" id="recado"></p>
+
+    <div class="resumo oculto" id="resumo">
+      <span id="resumoPlano"></span>
+      <code id="resumoId"></code>
+    </div>
+
+    <div class="acoes" id="acoes"></div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <span>&copy; <span id="ano">2026</span> Compuwise</span>
+  <a href="/#duvidas">Termos de uso</a>
+  <a href="/#duvidas">Política de privacidade</a>
+  <a href="/#inicio">Voltar ao site</a>
+</footer>
+
+<script src="/assets/tracking.js"></script>
+<script src="/assets/planos.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const RE_UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+  const PL = window.WiseFitPlanos;
+  const $ = (id) => document.getElementById(id);
+  const T = () => window.WiseFitTracking || null;
+  $('ano').textContent = String(new Date().getFullYear());
+
+  const q = new URLSearchParams(location.search);
+
+  let assinatura = null;
+  try { assinatura = JSON.parse(sessionStorage.getItem('wf_assinatura') || 'null'); } catch (e) { /* storage bloqueado */ }
+
+  const daUrl = q.get('checkout_id') || '';
+  const checkoutId = RE_UUID4.test(daUrl) ? daUrl
+                   : (assinatura && RE_UUID4.test(assinatura.checkout_id || '') ? assinatura.checkout_id : '');
+
+  const slug = q.get('p') || (assinatura ? PL.slugDe(assinatura.plano, assinatura.periodo) : '');
+  const alvo = PL.lerSlug(slug);
+
+  /* authorized · pending · rejected — qualquer outra coisa vira erro */
+  let situacao = (q.get('s') || (assinatura && assinatura.status) || '').toLowerCase();
+  if (['authorized', 'pending', 'rejected'].indexOf(situacao) === -1) situacao = 'erro';
+
+  const SETA = '<span class="btn__icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>';
+
+  const CENAS = {
+    authorized: {
+      classe: 'icone--ok',
+      desenho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>',
+      titulo: 'Assinatura <b>confirmada!</b>',
+      recado: 'Você vai receber um e-mail para acessar o Wise Fit. Se não chegar em alguns minutos, confira a caixa de spam.'
+    },
+    pending: {
+      classe: 'icone--espera',
+      desenho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+      titulo: 'Pagamento <b>em análise</b>',
+      recado: 'Avisamos por e-mail assim que for aprovado. Normalmente leva poucos minutos.'
+    },
+    rejected: {
+      classe: 'icone--nao',
+      desenho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M15 9l-6 6"/><path d="M9 9l6 6"/></svg>',
+      titulo: 'Pagamento <b>não aprovado</b>',
+      recado: 'O cartão não foi autorizado. Nada foi cobrado. Você pode tentar com outro cartão.'
+    },
+    erro: {
+      classe: 'icone--nao',
+      desenho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.8v4.6"/><path d="M12 16.1h.01"/></svg>',
+      titulo: 'Não conseguimos <b>confirmar</b>',
+      recado: 'Não recebemos a confirmação deste pagamento. Se o valor foi debitado, fale com a gente antes de tentar de novo.'
+    }
+  };
+
+  const cena = CENAS[situacao];
+  $('icone').className = 'icone ' + cena.classe;
+  $('icone').innerHTML = cena.desenho;
+  $('titulo').innerHTML = cena.titulo;
+  $('recado').textContent = cena.recado;
+
+  if (alvo || checkoutId) {
+    if (alvo) {
+      $('resumoPlano').innerHTML = 'Plano <b>' + alvo.plano.nome + ' · ' + alvo.ciclo.rotulo + '</b>';
+    }
+    if (checkoutId) $('resumoId').textContent = 'checkout_id: ' + checkoutId;
+    $('resumo').classList.remove('oculto');
+  }
+
+  /* ---- botões conforme a situação ---- */
+  const botoes = [];
+  const comId = (base) => base + (checkoutId ? (base.indexOf('?') > -1 ? '&' : '?') + 'checkout_id=' + encodeURIComponent(checkoutId) : '');
+
+  if (situacao === 'rejected' || situacao === 'erro') {
+    if (alvo) {
+      botoes.push('<a class="btn btn--cheio" href="' + comId('/checkout/' + PL.slugDe(alvo.plano.id, alvo.periodo)) + '">Tentar com outro cartão' + SETA + '</a>');
+    }
+    botoes.push('<a class="btn btn--vidro" href="' + comId('/') + '#planos">Ver os planos' + SETA + '</a>');
+  } else {
+    botoes.push('<a class="btn btn--cheio" href="/#inicio">Voltar ao site' + SETA + '</a>');
+  }
+  $('acoes').innerHTML = botoes.join('');
+
+  /* ---- Subscribe ----
+     O eventID é SEMPRE 'subscribe-' + checkout_id. O servidor da agência usa
+     exatamente o mesmo valor ao mandar o evento pela CAPI, e a Meta descarta
+     a duplicata. Como os dois lados derivam do checkout_id, nenhum id precisa
+     viajar entre as páginas. */
+  if (situacao === 'authorized' && T() && checkoutId) {
+    const idEvento = 'subscribe-' + checkoutId;
+    let jaFoi = false;
+    try { jaFoi = sessionStorage.getItem('wf_sub_' + checkoutId) === '1'; } catch (e) { /* storage bloqueado */ }
+    if (!jaFoi) {
+      /* o valor do período sai do próprio slug; a sessão é só reserva */
+      const valor = alvo ? PL.precoPeriodo(alvo.plano, alvo.periodo)
+                         : Number((assinatura && assinatura.valor) || 0);
+      T().evento('Subscribe', {
+        content_name: alvo ? alvo.plano.nome : (assinatura && assinatura.plano) || '',
+        content_ids: [alvo ? alvo.plano.id : (assinatura && assinatura.plano) || ''],
+        content_type: 'product',
+        value: Number(valor),
+        currency: 'BRL'
+      }, idEvento);
+      try { sessionStorage.setItem('wf_sub_' + checkoutId, '1'); } catch (e) { /* idem */ }
+    }
+  }
+})();
+</script>
+
+</body>
+</html>

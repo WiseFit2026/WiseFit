@@ -1,0 +1,805 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#021C40">
+<meta name="robots" content="noindex,nofollow">
+<title>Assinar o Wise Fit | Compuwise</title>
+
+<link rel="icon" href="/assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/assets/favicon-16.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<!-- tracking.js NAO pode ser defer aqui: script defer roda depois dos
+     scripts sincronos do fim do body, e estas paginas disparam evento JA' no
+     carregamento (InitiateCheckout e Subscribe). Ele desce para junto dos
+     outros, antes do script da pagina. -->
+
+<style>
+/* ============================================================
+   Checkout do Wise Fit — mesma identidade da LP.
+   Tokens copiados de index.html; fundo escuro, cartao claro,
+   botoes em pilula, Inter.
+   ============================================================ */
+:root{
+  --wf-void:#00060E;
+  --wf-blue:#0071E5;
+  --wf-body:#C5DBF9;
+  --wf-eyebrow:#8AC0FF;
+  --wf-ghost:#9FC8FF;
+  --wf-acento:#00CDD5;
+  --wf-acento-escuro:#06707A;
+  --wf-ink:#02142B;
+  --wf-ink-2:#4B678E;
+  --wf-paper:#FFFFFF;
+  --wf-paper-2:#F1F6FD;
+  --wf-linha:#DBE7F7;
+  --wf-grad-key:linear-gradient(90deg,#C6D9FC 0%,#AFCAFA 10%,#79ADFA 26%,#2C8BF9 42%,#0B7FEF 52%,#0A5CCF 76%,#0A3FAD 100%);
+  --wf-pill-fill:linear-gradient(84deg,rgba(25,58,126,.502) 0%,rgba(22,39,57,.432) 49.76%,rgba(26,61,132,.361) 100%);
+  --wf-pill-edge:linear-gradient(-5deg,#F9F9F9 0%,rgba(2,21,49,0) 100%);
+  --wf-font:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif;
+  --wf-ease:cubic-bezier(.22,.61,.36,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;min-height:100svh;background:#010A18;color:#fff;
+  font-family:var(--wf-font);font-weight:400;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(120% 70% at 50% 0%,rgba(10,70,170,.2),transparent 68%);
+}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--wf-eyebrow);outline-offset:3px;border-radius:4px}
+.oculto{display:none!important}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+/* ---------------- topo ---------------- */
+.topo{
+  position:relative;z-index:2;
+  display:flex;align-items:center;gap:clamp(12px,2vw,32px);flex-wrap:wrap;
+  padding:clamp(14px,1.56vw,26px) clamp(18px,5.625vw,108px);
+  background-color:rgba(4,16,34,.55);
+  background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 62%);
+  backdrop-filter:blur(22px) saturate(165%);-webkit-backdrop-filter:blur(22px) saturate(165%);
+  box-shadow:inset 0 -1px 0 rgba(138,192,255,.14);
+}
+.marca{display:flex;align-items:center;gap:clamp(8px,.83vw,16px)}
+.marca img{width:clamp(112px,9vw,168px);height:auto}
+.marca span{font-weight:300;font-size:clamp(.75rem,1vw,1.125rem);letter-spacing:.025em;white-space:nowrap}
+.marca span::before{content:'|';opacity:.5;margin-right:.45em}
+.topo__seguro{
+  margin-left:auto;display:inline-flex;align-items:center;gap:.5em;
+  font-size:clamp(.6875rem,.83vw,.875rem);color:rgba(197,219,249,.72);
+}
+.topo__seguro svg{width:1.15em;height:1.15em;flex:0 0 auto;color:var(--wf-acento)}
+
+/* ---------------- palco ---------------- */
+.palco{position:relative;z-index:1;padding:clamp(26px,3.65vw,70px) clamp(18px,5.625vw,108px) clamp(40px,4.7vw,90px)}
+.grade{
+  display:grid;grid-template-columns:.86fr 1.14fr;
+  gap:clamp(18px,2.08vw,40px);align-items:start;
+  max-width:1240px;margin-inline:auto;
+}
+
+/* ---------------- resumo ---------------- */
+.resumo{
+  padding:clamp(22px,2.08vw,40px);
+  border-radius:clamp(18px,1.35vw,26px);
+  background:linear-gradient(165deg,rgba(18,52,112,.46),rgba(6,20,46,.34));
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.18);
+}
+.selo{
+  display:inline-flex;align-items:center;gap:.6em;
+  padding:.55em 1.1em;border-radius:999px;
+  font-size:clamp(.625rem,.73vw,.8125rem);font-weight:600;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--wf-eyebrow);
+  background-image:var(--wf-pill-fill);box-shadow:inset 0 0 0 1px rgba(138,192,255,.2);
+}
+.selo::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--wf-acento);box-shadow:0 0 10px rgba(0,205,213,.7)}
+.resumo h1{
+  margin:clamp(16px,1.46vw,28px) 0 0;
+  font-size:clamp(1.375rem,2.08vw,2.125rem);font-weight:400;
+  line-height:1.16;letter-spacing:-.035em;text-wrap:balance;
+}
+.resumo h1 b{
+  font-weight:900;background:var(--wf-grad-key);
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+}
+.valor{display:flex;align-items:baseline;gap:.45em;flex-wrap:wrap;margin-top:clamp(18px,1.56vw,30px)}
+.valor strong{font-size:clamp(1.75rem,2.6vw,2.625rem);font-weight:900;letter-spacing:-.04em;line-height:1}
+.valor span{font-size:clamp(.8125rem,.94vw,1.0625rem);color:var(--wf-body)}
+.equiv{margin:.5em 0 0;font-size:clamp(.75rem,.83vw,.9375rem);color:rgba(197,219,249,.68)}
+.economia{
+  display:inline-flex;align-items:center;gap:.5em;margin-top:clamp(12px,1.04vw,20px);
+  padding:.45em .9em;border-radius:999px;
+  font-size:clamp(.6875rem,.78vw,.875rem);font-weight:700;letter-spacing:.03em;
+  background:rgba(0,205,213,.14);color:#9FF2F7;box-shadow:inset 0 0 0 1px rgba(0,205,213,.42);
+}
+.itens{margin:clamp(18px,1.56vw,30px) 0 0;padding:0;list-style:none;display:grid;gap:clamp(9px,.78vw,15px)}
+.itens li{display:flex;gap:.7em;align-items:flex-start;font-size:clamp(.8125rem,.89vw,1rem);line-height:1.55;color:var(--wf-body)}
+.itens svg{flex:0 0 auto;width:1.25em;height:1.25em;margin-top:.1em;color:var(--wf-acento)}
+.renova{
+  margin:clamp(18px,1.56vw,30px) 0 0;padding:clamp(12px,1.04vw,20px);
+  border-radius:clamp(10px,.83vw,16px);
+  background:rgba(4,16,34,.5);box-shadow:inset 0 0 0 1px rgba(138,192,255,.16);
+  font-size:clamp(.75rem,.83vw,.9375rem);line-height:1.6;color:var(--wf-body);
+}
+.trocar{
+  display:inline-flex;align-items:center;gap:.45em;margin-top:clamp(14px,1.15vw,22px);
+  font-size:clamp(.75rem,.83vw,.9375rem);color:var(--wf-ghost);
+  border-bottom:1px solid rgba(159,200,255,.35);padding-bottom:1px;
+  transition:color .25s var(--wf-ease),border-color .25s var(--wf-ease);
+}
+.trocar:hover{color:#fff;border-color:#fff}
+
+/* ---------------- pagamento ---------------- */
+.pagamento{
+  padding:clamp(22px,2.08vw,40px);
+  border-radius:clamp(18px,1.35vw,26px);
+  background:var(--wf-paper);color:var(--wf-ink);
+  box-shadow:0 36px 80px rgba(0,8,22,.5);
+}
+.pagamento h2{margin:0;font-size:clamp(1.125rem,1.46vw,1.625rem);font-weight:700;letter-spacing:-.03em}
+.quem{
+  margin-top:clamp(14px,1.15vw,22px);padding:clamp(12px,1.04vw,20px);
+  border-radius:clamp(10px,.83vw,16px);background:var(--wf-paper-2);
+  box-shadow:inset 0 0 0 1px var(--wf-linha);
+  display:flex;align-items:center;gap:.9em;flex-wrap:wrap;
+}
+.quem__dados{min-width:0;flex:1 1 auto}
+.quem__dados b{display:block;font-size:clamp(.875rem,.94vw,1.0625rem);font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.quem__dados span{display:block;margin-top:.15em;font-size:clamp(.75rem,.83vw,.9375rem);color:var(--wf-ink-2);overflow-wrap:anywhere}
+.quem a{flex:0 0 auto;font-size:clamp(.75rem,.83vw,.9375rem);font-weight:600;color:#0A3FAD;border-bottom:1px solid #BCD8F8}
+
+.campo{display:block;margin-top:clamp(12px,1.04vw,18px)}
+.campo span{display:block;margin-bottom:.45em;font-size:clamp(.75rem,.83vw,.9375rem);font-weight:500;color:var(--wf-ink-2)}
+.campo input{
+  width:100%;height:clamp(44px,2.92vw,54px);padding:0 clamp(12px,1.04vw,18px);
+  border:0;border-radius:12px;background:var(--wf-paper-2);color:var(--wf-ink);
+  font-family:inherit;font-size:clamp(.875rem,.94vw,1.0625rem);
+  box-shadow:inset 0 0 0 1px var(--wf-linha);transition:box-shadow .25s var(--wf-ease);
+}
+.campo input::placeholder{color:#9DB2CC}
+.campo input:focus{outline:none;box-shadow:inset 0 0 0 1.5px #35A0FF,0 0 0 4px rgba(53,160,255,.15)}
+.campo input[aria-invalid="true"]{box-shadow:inset 0 0 0 1.5px #E0536A}
+.campo em{display:none;margin-top:.4em;font-style:normal;font-size:clamp(.6875rem,.78vw,.875rem);color:#C0394F}
+.campo input[aria-invalid="true"] ~ em{display:block}
+.mel{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:space-between;gap:clamp(8px,.83vw,16px);
+  width:100%;height:clamp(46px,3.02vw,56px);
+  padding-inline:clamp(16px,1.35vw,26px) clamp(5px,.42vw,8px);
+  border-radius:999px;font-size:clamp(.8125rem,.94vw,1.0625rem);font-weight:700;
+  background:linear-gradient(135deg,#0B7FEF,#0A3FAD);color:#fff;
+  box-shadow:0 14px 32px rgba(11,96,220,.28);
+  transition:transform .3s var(--wf-ease),box-shadow .3s var(--wf-ease),opacity .2s;
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 18px 40px rgba(11,96,220,.34)}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn__icone{flex:0 0 auto;display:grid;place-items:center;width:clamp(30px,1.88vw,36px);height:clamp(30px,1.88vw,36px);border-radius:50%;background:rgba(255,255,255,.18)}
+.btn__icone svg{width:46%;height:46%}
+
+#cardPaymentBrick_container{margin-top:clamp(14px,1.15vw,22px);min-height:1px}
+
+.esqueleto{margin-top:clamp(14px,1.15vw,22px);display:grid;gap:12px}
+.esqueleto i{
+  display:block;height:52px;border-radius:12px;
+  background:linear-gradient(90deg,#EDF3FC 0%,#F7FAFF 40%,#EDF3FC 80%);
+  background-size:280% 100%;animation:brilhar 1.25s linear infinite;
+}
+.esqueleto i:nth-child(2){width:62%}
+.esqueleto i:last-child{height:56px;border-radius:999px}
+@keyframes brilhar{from{background-position:120% 0}to{background-position:-120% 0}}
+@media (prefers-reduced-motion:reduce){.esqueleto i{animation:none}}
+
+.recado{
+  margin-top:clamp(14px,1.15vw,22px);padding:clamp(14px,1.15vw,22px);
+  border-radius:clamp(10px,.83vw,16px);
+  font-size:clamp(.8125rem,.89vw,1rem);line-height:1.6;
+}
+.recado--erro{background:#FDECEF;color:#8E2335;box-shadow:inset 0 0 0 1px #F3C3CC}
+.recado--aviso{background:#FFF6E3;color:#7A5300;box-shadow:inset 0 0 0 1px #F0DCAE}
+.recado b{display:block;margin-bottom:.3em}
+.recado code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+
+.selos{
+  margin:clamp(16px,1.35vw,26px) 0 0;display:flex;align-items:center;gap:.6em;flex-wrap:wrap;
+  font-size:clamp(.6875rem,.78vw,.875rem);color:var(--wf-ink-2);
+}
+.selos svg{width:1.15em;height:1.15em;color:var(--wf-acento-escuro)}
+.bandeiras{display:flex;gap:5px;margin-left:auto}
+.bandeiras i{
+  width:30px;height:20px;border-radius:4px;background:var(--wf-paper-2);
+  box-shadow:inset 0 0 0 1px var(--wf-linha);
+  display:grid;place-items:center;font-size:7.5px;font-weight:800;font-style:normal;
+  letter-spacing:.02em;color:#6A86AC;
+}
+.consentimento{margin:clamp(14px,1.15vw,22px) 0 0;font-size:clamp(.6875rem,.78vw,.875rem);line-height:1.6;color:var(--wf-ink-2)}
+.consentimento a{color:#0A3FAD;border-bottom:1px solid #BCD8F8}
+
+/* ---------------- plano nao encontrado ---------------- */
+.vazio{
+  max-width:560px;margin:clamp(40px,6vw,120px) auto;text-align:center;
+  padding:clamp(26px,2.4vw,46px);border-radius:clamp(18px,1.35vw,26px);
+  background:linear-gradient(165deg,rgba(18,52,112,.46),rgba(6,20,46,.34));
+  box-shadow:inset 0 0 0 1px rgba(138,192,255,.18);
+}
+.vazio h1{margin:0;font-size:clamp(1.375rem,2.08vw,2.125rem);font-weight:400;letter-spacing:-.035em}
+.vazio p{margin:.8em 0 clamp(20px,1.88vw,36px);font-size:clamp(.875rem,.99vw,1.125rem);line-height:1.65;color:var(--wf-body)}
+.vazio .btn{width:auto;justify-content:center;padding-inline:clamp(20px,1.88vw,36px)}
+
+/* ---------------- rodape ---------------- */
+.rodape{
+  position:relative;z-index:1;padding:clamp(22px,2.08vw,40px) clamp(18px,5.625vw,108px);
+  display:flex;gap:clamp(12px,1.56vw,30px);flex-wrap:wrap;align-items:center;
+  font-size:clamp(.6875rem,.78vw,.875rem);color:rgba(197,219,249,.6);
+  box-shadow:inset 0 1px 0 rgba(138,192,255,.1);
+}
+.rodape a{color:rgba(197,219,249,.85);border-bottom:1px solid rgba(197,219,249,.25)}
+.rodape a:hover{color:#fff}
+
+@media (max-width:980px){
+  .grade{grid-template-columns:1fr}
+}
+@media (max-width:560px){
+  .palco{padding-inline:18px}
+  .topo{padding-inline:18px}
+  .topo__seguro{margin-left:0;width:100%}
+  .bandeiras{margin-left:0;width:100%}
+}
+</style>
+</head>
+
+<body>
+
+<header class="topo">
+  <a class="marca" href="/#inicio" aria-label="WiseFit, por Compuwise — voltar à página">
+    <img src="/assets/logo-compuwise.webp" alt="Compuwise" width="510" height="78">
+    <span>WiseFit</span>
+  </a>
+  <span class="topo__seguro">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>
+    Pagamento processado pelo Mercado Pago
+  </span>
+</header>
+
+<main class="palco">
+
+  <!-- ESTADO 5a · slug fora da tabela dos 16 -->
+  <section class="vazio oculto" id="planoInvalido">
+    <h1>Plano não encontrado</h1>
+    <p>Esse endereço não corresponde a nenhum dos planos do Wise Fit. Escolha um plano na página e recomece.</p>
+    <a class="btn" href="/#planos">Ver planos
+      <span class="btn__icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+    </a>
+  </section>
+
+  <div class="grade oculto" id="grade">
+
+    <!-- ================= RESUMO ================= -->
+    <aside class="resumo">
+      <span class="selo" id="selo">&nbsp;</span>
+      <h1 id="creditos">&nbsp;</h1>
+
+      <div class="valor">
+        <strong id="valor">&nbsp;</strong>
+        <span id="periodicidade"></span>
+      </div>
+      <p class="equiv oculto" id="equiv"></p>
+      <p class="economia oculto" id="economia"></p>
+
+      <ul class="itens" id="itens"></ul>
+
+      <p class="renova" id="renova"></p>
+      <a class="trocar" id="trocar" href="/#planos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="width:1em;height:1em"><path d="M19 12H5"/><path d="m11 19-7-7 7-7"/></svg>
+        trocar de plano
+      </a>
+    </aside>
+
+    <!-- ================= PAGAMENTO ================= -->
+    <section class="pagamento">
+      <h2>Pagamento</h2>
+
+      <!-- quem está assinando (vem do pré-checkout) -->
+      <div class="quem oculto" id="quem">
+        <div class="quem__dados">
+          <b id="quemNome"></b>
+          <span id="quemEmail"></span>
+        </div>
+        <a href="/#comecar">editar</a>
+      </div>
+
+      <!-- ESTADO 5b · sem checkout_id: pede os dados antes de mostrar o cartão -->
+      <form class="oculto" id="formMini" novalidate>
+        <p class="recado recado--aviso" style="margin-top:clamp(14px,1.15vw,22px)">
+          <b>Falta um passo.</b>
+          Precisamos do seu nome, e-mail e WhatsApp antes de abrir o pagamento.
+        </p>
+
+        <label class="campo">
+          <span>Nome completo</span>
+          <input type="text" id="miniNome" name="nome" autocomplete="name" placeholder="Como você assina" required>
+          <em>Informe seu nome completo.</em>
+        </label>
+        <label class="campo">
+          <span>E-mail</span>
+          <input type="email" id="miniEmail" name="email" autocomplete="email" inputmode="email" placeholder="voce@sualoja.com.br" required>
+          <em>Confira o e-mail digitado.</em>
+        </label>
+        <label class="campo">
+          <span>WhatsApp</span>
+          <input type="tel" id="miniTelefone" name="telefone" autocomplete="tel" inputmode="numeric" placeholder="(11) 99999-9999" maxlength="16" required>
+          <em>Informe DDD e número.</em>
+        </label>
+
+        <!-- isca anti-robô: pessoa nenhuma vê, robô preenche -->
+        <label class="mel" aria-hidden="true">
+          Site<input type="text" id="miniSite" name="website" tabindex="-1" autocomplete="off">
+        </label>
+
+        <button type="submit" class="btn" id="miniEnviar" style="margin-top:clamp(16px,1.35vw,26px)">
+          <span id="miniRotulo">Continuar para o pagamento</span>
+          <span class="btn__icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>
+        </button>
+        <div class="recado recado--erro oculto" id="miniErro" role="alert"></div>
+      </form>
+
+      <!-- ESTADO 1 · esqueleto enquanto o Brick monta -->
+      <div class="esqueleto oculto" id="esqueleto" aria-hidden="true"><i></i><i></i><i></i></div>
+
+      <!-- ESTADOS 2/3 · o próprio Brick desenha o formulário e o botão -->
+      <div id="cardPaymentBrick_container"></div>
+
+      <!-- ESTADO 4 · falha de comunicação -->
+      <div class="recado recado--erro oculto" id="erroPagamento" role="alert"></div>
+
+      <!-- chave pública ausente -->
+      <div class="recado recado--aviso oculto" id="semChave">
+        <b>Pagamento ainda não configurado.</b>
+        Falta preencher a chave pública do Mercado Pago em <code>CHAVE_PUBLICA_MP</code>, no topo do
+        script de <code>checkout.html</code>. Use a <code>TEST-…</code> para testar e a
+        <code>APP_USR-…</code> em produção.
+      </div>
+
+      <p class="selos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2.5"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/></svg>
+        Pagamento processado pelo Mercado Pago
+        <span class="bandeiras" aria-label="Bandeiras aceitas">
+          <i>VISA</i><i>MASTER</i><i>ELO</i><i>AMEX</i>
+        </span>
+      </p>
+
+      <p class="consentimento">
+        Ao assinar, você concorda com a renovação automática descrita ao lado e autoriza o uso dos
+        seus dados para criar o acesso e dar suporte.
+        <a href="/#duvidas">Termos de uso</a> &middot; <a href="/#duvidas">Política de privacidade</a>.
+      </p>
+    </section>
+
+  </div>
+</main>
+
+<footer class="rodape">
+  <span>&copy; <span id="ano">2026</span> Compuwise</span>
+  <a href="/#duvidas">Termos de uso</a>
+  <a href="/#duvidas">Política de privacidade</a>
+  <a href="/#inicio">Voltar ao site</a>
+</footer>
+
+<script src="https://sdk.mercadopago.com/js/v2"></script>
+<script src="/assets/tracking.js"></script>
+<script src="/assets/planos.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  /* ======================================================================
+     CONFIGURAÇÃO — preencher antes de subir
+     ====================================================================== */
+  /* Public Key do Mercado Pago. E' publica por natureza: fica visivel para
+     qualquer pessoa que abrir o codigo-fonte da pagina — por isso pode morar
+     aqui. O Access Token, o Client Secret e o webhook secret NAO podem, e nao
+     estao em lugar nenhum deste repositorio.
+     Produção (trocar quando o teste ponta a ponta for aprovado):
+       APP_USR-0392c318-faca-41d9-9f27-c945630bd186 */
+  const CHAVE_PUBLICA_MP = 'TEST-261b0990-b3ba-4f77-852e-078b8ef6a3c0';   // credencial de TESTE
+  /* ====================================================================== */
+
+  const WEBHOOK_PRE_CHECKOUT = 'https://n8n.growthmidias.com.br/webhook/pre-checkout-compuwise';
+  /* A assinatura é criada por uma função deste próprio repositório: o Access
+     Token do Mercado Pago não pode existir no navegador. */
+  const API_ASSINATURA = '/api/assinatura';
+
+  /* o checkout_id é UUID v4; qualquer outra coisa é tratada como ausente */
+  const RE_UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+  const PL = window.WiseFitPlanos;
+  const $ = (id) => document.getElementById(id);
+  const mostrar = (el, sim) => el && el.classList.toggle('oculto', !sim);
+
+  $('ano').textContent = String(new Date().getFullYear());
+
+  /* ======================================================================
+     1. QUAL PLANO
+     A URL real é /checkout/starter-trimestral (rewrite da Vercel aponta
+     para este arquivo). O ?p= é saída de emergência: serve para abrir a
+     página direto, sem rewrite, em teste local.
+     ====================================================================== */
+  const consulta = new URLSearchParams(location.search);
+  const ultimo = location.pathname.replace(/\/+$/, '').split('/').pop();
+  const slug = (ultimo && ultimo !== 'checkout' && ultimo !== 'checkout.html')
+    ? ultimo
+    : (consulta.get('p') || '');
+
+  const alvo = PL.lerSlug(slug);
+
+  if (!alvo) {
+    mostrar($('planoInvalido'), true);
+    return;
+  }
+  mostrar($('grade'), true);
+
+  const plano = alvo.plano;
+  const periodo = alvo.periodo;
+  const ciclo = alvo.ciclo;
+  const valorPeriodo = PL.precoPeriodo(plano, periodo);   // o que é cobrado a cada renovação
+  const porMes = PL.precoMensal(plano, periodo);          // o mesmo valor diluído por mês
+
+  /* ======================================================================
+     2. RESUMO DO PEDIDO
+     ====================================================================== */
+  $('selo').textContent = plano.nome.toUpperCase() + ' · ' + ciclo.rotulo.toUpperCase();
+  /* os créditos são sempre mensais; o que muda com o período é a cobrança */
+  $('creditos').innerHTML = '<b>' + plano.creditos + ' créditos</b> por mês';
+  $('valor').textContent = 'R$ ' + PL.dinheiro(valorPeriodo);
+  $('periodicidade').textContent = ciclo.texto;
+
+  if (ciclo.meses > 1) {
+    $('equiv').textContent = 'Equivale a R$ ' + PL.dinheiro(porMes) + '/mês.';
+    mostrar($('equiv'), true);
+  }
+  if (ciclo.desconto > 0) {
+    $('economia').textContent = 'Você economiza ' + Math.round(ciclo.desconto * 100) + '% em relação ao mensal';
+    mostrar($('economia'), true);
+  }
+
+  const check = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>';
+  $('itens').innerHTML = [
+    plano.fotos + ' fotos ou ' + plano.videos + ' vídeos por mês',
+    plano.nota,
+    'Créditos válidos para imagens e vídeos das suas peças',
+    'Cancele quando quiser, sem multa'
+  ].map((t) => '<li>' + check + t + '</li>').join('');
+
+  $('renova').textContent =
+    'Assinatura ' + ciclo.rotulo.toLowerCase() + ': cobramos R$ ' + PL.dinheiro(valorPeriodo) +
+    ' agora e ' + ciclo.texto + ' no cartão. Cancele quando quiser.';
+
+  /* ======================================================================
+     3. O checkout_id — query string primeiro, sessão depois
+     ====================================================================== */
+  let guardado = null;
+  try { guardado = JSON.parse(sessionStorage.getItem('wf_checkout') || 'null'); } catch (e) { /* storage bloqueado */ }
+
+  const daUrl = consulta.get('checkout_id') || '';
+  let checkoutId = RE_UUID4.test(daUrl) ? daUrl
+                 : (guardado && RE_UUID4.test(guardado.checkout_id || '') ? guardado.checkout_id : '');
+
+  const salvar = () => {
+    try {
+      sessionStorage.setItem('wf_checkout', JSON.stringify(Object.assign({}, guardado, {
+        checkout_id: checkoutId, plano: plano.id, periodo: periodo, criado_em: Date.now()
+      })));
+    } catch (e) { /* idem */ }
+  };
+
+  /* o link de trocar de plano carrega o checkout_id adiante */
+  if (checkoutId) {
+    $('trocar').href = '/?checkout_id=' + encodeURIComponent(checkoutId) + '#planos';
+  }
+
+  const mostrarQuem = () => {
+    if (!guardado || !guardado.nome) return;
+    $('quemNome').textContent = guardado.nome;
+    $('quemEmail').textContent = guardado.email || '';
+    mostrar($('quem'), true);
+  };
+  mostrarQuem();
+
+  /* ======================================================================
+     4. RASTREAMENTO
+     ====================================================================== */
+  const T = () => window.WiseFitTracking || null;
+  const carga = () => ({
+    content_name: plano.nome, content_ids: [plano.id], content_type: 'product',
+    num_items: 1, value: Number(valorPeriodo.toFixed(2)), currency: 'BRL'
+  });
+
+  /* InitiateCheckout só se o pré-checkout não disparou (chegada direta na URL) */
+  const veioDaLP = guardado && guardado.checkout_id === checkoutId && checkoutId;
+  if (T() && !veioDaLP) { T().evento('InitiateCheckout', carga()); }
+
+  /* ======================================================================
+     5. PRÉ-CHECKOUT REDUZIDO — quando não existe checkout_id
+     Assim toda assinatura nasce com um.
+     ====================================================================== */
+  const soDigitos = (v) => (v || '').replace(/\D/g, '');
+  const mascara = (v) => {
+    const d = soDigitos(v).slice(0, 11);
+    if (d.length <= 2) return d.replace(/^(\d{0,2})/, '($1');
+    if (d.length <= 6) return d.replace(/^(\d{2})(\d{0,4})/, '($1) $2');
+    if (d.length <= 10) return d.replace(/^(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    return d.replace(/^(\d{2})(\d{5})(\d{0,4})/, '($1) $2-$3');
+  };
+
+  const formMini = $('formMini');
+  $('miniTelefone').addEventListener('input', (e) => { e.target.value = mascara(e.target.value); });
+
+  const validarMini = () => {
+    const nome = $('miniNome').value.trim();
+    const email = $('miniEmail').value.trim();
+    const tel = soDigitos($('miniTelefone').value);
+    const ok = [
+      [$('miniNome'), nome.length >= 3 && nome.includes(' ')],
+      [$('miniEmail'), /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)],
+      [$('miniTelefone'), tel.length === 10 || tel.length === 11]
+    ];
+    let primeiro = null;
+    ok.forEach(([el, bom]) => { el.setAttribute('aria-invalid', String(!bom)); if (!bom && !primeiro) primeiro = el; });
+    return { ok: !primeiro, primeiro, nome, email, tel };
+  };
+
+  formMini.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const erro = $('miniErro');
+    mostrar(erro, false);
+
+    if ($('miniSite').value) { return; }          // robô: some em silêncio
+
+    const v = validarMini();
+    if (!v.ok) {
+      erro.textContent = 'Confira os campos destacados para continuar.';
+      mostrar(erro, true); v.primeiro.focus(); return;
+    }
+
+    const botao = $('miniEnviar');
+    botao.disabled = true;
+    $('miniRotulo').textContent = 'Enviando...';
+
+    const ctx = T() ? T().contexto() : {};
+    const idEvento = T() ? T().novoIdEvento() : String(Date.now());
+
+    try {
+      const r = await fetch(WEBHOOK_PRE_CHECKOUT, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({
+          nome: v.nome, email: v.email, telefone: v.tel,
+          plano: plano.id, plano_nome: plano.nome, plano_creditos: plano.creditos,
+          periodo: periodo, valor_mensal: Number(porMes.toFixed(2)), moeda: 'BRL',
+          event_id: idEvento, event_source_url: location.href,
+          enviado_em: new Date().toISOString()
+        }, ctx))
+      });
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      const texto = await r.text();
+      let resposta = {};
+      try { resposta = texto ? JSON.parse(texto) : {}; } catch (err) { resposta = {}; }
+      const bloco = Array.isArray(resposta) ? (resposta[0] || {}) : resposta;
+      const fonte = bloco.data || bloco.json || bloco;
+      const id = fonte.checkout_id || fonte.checkoutId || fonte.id || '';
+      if (!RE_UUID4.test(id)) throw new Error('sem checkout_id');
+
+      checkoutId = id;
+      guardado = { checkout_id: id, event_id: idEvento, plano: plano.id, periodo: periodo,
+                   nome: v.nome, email: v.email, telefone: v.tel, criado_em: Date.now() };
+      salvar();
+      history.replaceState(null, '', location.pathname + '?checkout_id=' + encodeURIComponent(id));
+      if (T()) { T().evento('Lead', carga(), idEvento); }
+
+      mostrar(formMini, false);
+      mostrarQuem();
+      $('trocar').href = '/?checkout_id=' + encodeURIComponent(id) + '#planos';
+      abrirPagamento();
+    } catch (err) {
+      botao.disabled = false;
+      $('miniRotulo').textContent = 'Continuar para o pagamento';
+      erro.textContent = 'Não conseguimos enviar seus dados agora. Confira sua conexão e tente de novo.';
+      mostrar(erro, true);
+    }
+  });
+
+  /* ======================================================================
+     6. CARD PAYMENT BRICK
+     Recorrência exige cartão: o Mercado Pago cria a assinatura com o
+     card_token_id. Por isso o Brick de cartão, não o Payment completo.
+     ====================================================================== */
+  let brickMontado = false;
+
+  async function abrirPagamento() {
+    if (brickMontado) return;
+
+    if (!CHAVE_PUBLICA_MP) { mostrar($('semChave'), true); return; }
+    if (typeof window.MercadoPago !== 'function') {
+      falhaComunicacao('Não conseguimos carregar o formulário de pagamento. Recarregue a página.');
+      return;
+    }
+
+    brickMontado = true;
+    mostrar($('esqueleto'), true);
+
+    /* O esqueleto sai quando os campos do cartão aparecem de verdade.
+       NAO dependemos do onReady: com o SDK v2 ele simplesmente nao dispara
+       (testado, 17s com o formulario inteiro montado e nenhuma chamada), e o
+       esqueleto ficava por cima do cartao. O sinal confiavel e' o primeiro
+       iframe seguro nascer dentro do container. O onReady fica registrado
+       assim mesmo, caso volte a funcionar, e ha' um prazo de seguranca. */
+    const caixaBrick = $('cardPaymentBrick_container');
+    const tirarEsqueleto = () => mostrar($('esqueleto'), false);
+    let vigiaBrick = null;
+    if ('MutationObserver' in window) {
+      vigiaBrick = new MutationObserver(() => {
+        if (caixaBrick.querySelector('iframe')) { vigiaBrick.disconnect(); tirarEsqueleto(); }
+      });
+      vigiaBrick.observe(caixaBrick, { childList: true, subtree: true });
+    }
+    setTimeout(() => { if (vigiaBrick) vigiaBrick.disconnect(); tirarEsqueleto(); }, 12000);
+
+    const mp = new window.MercadoPago(CHAVE_PUBLICA_MP, { locale: 'pt-BR' });
+    const bricks = mp.bricks();
+
+    try {
+      await bricks.create('cardPayment', 'cardPaymentBrick_container', {
+        initialization: {
+          amount: Number(valorPeriodo.toFixed(2)),    // exibição; o plano no MP define o valor real
+          payer: { email: (guardado && guardado.email) || '' }
+        },
+        customization: {
+          paymentMethods: { maxInstallments: 1 },     // recorrência: sempre 1x
+          visual: {
+            style: {
+              theme: 'default',
+              customVariables: {
+                baseColor: '#0071E5',
+                baseColorFirstVariant: '#0B7FEF',
+                baseColorSecondVariant: '#0A3FAD',
+                textPrimaryColor: '#02142B',
+                textSecondaryColor: '#4B678E',
+                outlinePrimaryColor: '#DBE7F7',
+                formBackgroundColor: '#FFFFFF',
+                inputBackgroundColor: '#F1F6FD',
+                successColor: '#00CDD5',
+                buttonTextColor: '#FFFFFF',
+                borderRadiusMedium: '12px',
+                borderRadiusLarge: '999px'
+              }
+            },
+            texts: { formSubmit: 'Assinar agora' }
+          }
+        },
+        callbacks: {
+          onReady: () => { tirarEsqueleto(); },
+          onError: (erro) => {
+            tirarEsqueleto();
+            // erros de validação o próprio Brick mostra no campo; aqui fica o resto
+            if (erro && erro.type === 'critical') {
+              falhaComunicacao('Não conseguimos abrir o formulário de pagamento. Recarregue a página e tente de novo.');
+            }
+          },
+          onSubmit: (dadosCartao) => enviarAssinatura(dadosCartao)
+        }
+      });
+    } catch (e) {
+      if (vigiaBrick) vigiaBrick.disconnect();
+      tirarEsqueleto();
+      falhaComunicacao('Não conseguimos abrir o formulário de pagamento. Recarregue a página e tente de novo.');
+    }
+  }
+
+  function falhaComunicacao(texto) {
+    const cx = $('erroPagamento');
+    cx.innerHTML = '<b>Algo deu errado.</b>' + texto;
+    mostrar(cx, true);
+  }
+
+  /* ======================================================================
+     7. ENVIO DA ASSINATURA  ->  n8n /assinatura-compuwise
+     A página nunca fala com a API do Mercado Pago. Só o n8n sabe qual
+     preapproval_plan_id corresponde a plano+periodo.
+     ====================================================================== */
+  function enviarAssinatura(dadosCartao) {
+    return new Promise(async (resolve, reject) => {
+      mostrar($('erroPagamento'), false);
+
+      const d = dadosCartao || {};
+      const pagador = d.payer || {};
+
+      if (T()) { T().evento('AddPaymentInfo', carga()); }
+
+      /* Só o indispensável. Plano, período e valor quem resolve é o servidor:
+         ele busca o preapproval_plan_id em MP_PLANOS e nunca aceita valor
+         vindo da página. */
+      const corpo = {
+        checkout_id: checkoutId,
+        plano: plano.id,
+        periodo: periodo,
+        card_token_id: d.token || '',
+        payer_email: pagador.email || (guardado && guardado.email) || ''
+      };
+
+      let r, dados = {};
+      try {
+        r = await fetch(API_ASSINATURA, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(corpo)
+        });
+        const texto = await r.text();
+        try { dados = texto ? JSON.parse(texto) : {}; } catch (e) { dados = {}; }
+      } catch (e) {
+        falhaComunicacao('Não conseguimos concluir agora. Tente de novo.');
+        reject(e); return;
+      }
+
+      const situacao = dados.status || '';
+
+      if (r.ok && dados.ok && (situacao === 'authorized' || situacao === 'pending')) {
+        /* a página de status dispara o Subscribe; o eventID é derivado do
+           checkout_id dos dois lados, então não precisa viajar */
+        try {
+          sessionStorage.setItem('wf_assinatura', JSON.stringify({
+            checkout_id: checkoutId, plano: plano.id, periodo: periodo,
+            valor: Number(valorPeriodo.toFixed(2)), status: situacao,
+            assinatura_id: dados.assinatura_id || ''
+          }));
+        } catch (e) { /* storage bloqueado */ }
+
+        resolve();
+        location.href = '/checkout/status?checkout_id=' + encodeURIComponent(checkoutId) +
+                        '&s=' + encodeURIComponent(situacao) +
+                        '&p=' + encodeURIComponent(PL.slugDe(plano.id, periodo));
+        return;
+      }
+
+      if (r.status === 402 || situacao === 'rejected') {
+        const motivo = dados.motivo ? ' (' + dados.motivo + ')' : '';
+        /* o token do cartão é de uso único: a pessoa precisa digitar de novo */
+        falhaComunicacao('O pagamento não foi aprovado' + motivo +
+          '. Confira os dados do cartão e tente de novo, ou use outro cartão.');
+        reject(new Error('rejected')); return;
+      }
+
+      if (r.status === 400) {
+        falhaComunicacao('Os dados do plano não foram aceitos. Volte aos planos e escolha de novo.');
+        reject(new Error('400')); return;
+      }
+
+      falhaComunicacao('Não conseguimos concluir agora. Tente de novo.');
+      reject(new Error('falha'));
+    });
+  }
+
+  /* ======================================================================
+     8. ABERTURA
+     ====================================================================== */
+  if (checkoutId) {
+    salvar();
+    abrirPagamento();
+  } else {
+    mostrar(formMini, true);
+  }
+})();
+</script>
+
+</body>
+</html>
