@@ -80,14 +80,12 @@ module.exports = async function handler(req, res) {
 
     const pagamentoId = String(aprovados[0].payment.id);
 
-    /* a assinatura costuma vir sem payer_email; o pagamento traz o do cartão.
-       A página prefere o e-mail do pré-checkout (é com ele que a conta é criada)
-       e só usa este se a sessão do navegador tiver se perdido. */
+    /* A assinatura vem sem payer_email e o pagamento traz um e-mail interno do
+       Mercado Pago (…@testuser.com), que não é o login. O login certo é o e-mail
+       do pré-checkout, que a página já tem na sessão. Aqui só sai um e-mail se
+       for de verdade. */
     let login = String(ass.payer_email || '');
-    if (!login) {
-      const pg = await mp('/v1/payments/' + encodeURIComponent(pagamentoId));
-      login = String((pg.dados && pg.dados.payer && pg.dados.payer.email) || '');
-    }
+    if (/@testuser\.com$/i.test(login)) login = '';
 
     return res.status(200).json({
       ok: true,

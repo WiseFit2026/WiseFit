@@ -292,7 +292,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     };
 
     const pronto = (dados) => {
-      mostrarAcesso(emailLead || dados.login);
+      mostrarAcesso(emailLead || dados.login || 'o e-mail que você cadastrou');
       $('acessoSenha').textContent = dados.senha;
       $('copiarSenha').classList.remove('oculto');
       if (situacao === 'pending') {
