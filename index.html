@@ -1051,6 +1051,9 @@ img{display:block;max-width:100%}
   box-shadow:inset 0 0 0 1px rgba(0,205,213,.42);
 }
 .plano__desconto--vazio{visibility:hidden}
+/* plano que não é vendido no período escolhido (o Basic é só mensal) */
+.plano__desconto--so{background:rgba(10,63,173,.08);color:#0A3FAD;box-shadow:inset 0 0 0 1px rgba(10,63,173,.22)}
+.plano--fora .plano__preco,.plano--fora .plano__unit{opacity:.55}
 
 .planos__pontos{display:none}
 .planos__rodape{
@@ -2104,28 +2107,36 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const desc = PERIODOS[periodoAtual].desconto;
     const rolagem = grade.scrollLeft;          /* trocar de período não pode perder o lugar */
     grade.innerHTML = PLANOS.map((p) => {
-      const preco = precoDe(p, periodoAtual);
+      /* plano fora do período (o Basic é só mensal): o cartão continua no lugar,
+         com o preço do mensal e um botão que leva para o mensal */
+      const fora = !PL.temPeriodo(p, periodoAtual);
+      const per = fora ? 'mensal' : periodoAtual;
+      const preco = precoDe(p, per);
       const unit = preco / p.creditos;
       /* O chip do desconto mora no cartão, junto do preço que ele muda.
          No mensal ele continua ocupando o lugar, invisível, para os
          quatro cartões não dançarem a cada troca de período. */
-      const chip = `<span class="plano__desconto${desc ? '' : ' plano__desconto--vazio'}">&minus;${Math.round((desc || .2) * 100)}% do preço base</span>`;
+      const chip = fora
+        ? '<span class="plano__desconto plano__desconto--so">Só no plano mensal</span>'
+        : `<span class="plano__desconto${desc ? '' : ' plano__desconto--vazio'}">&minus;${Math.round((desc || .2) * 100)}% do preço base</span>`;
       return `
-      <article class="plano brilho${p.destaque ? ' plano--destaque' : ''}">
+      <article class="plano brilho${p.destaque ? ' plano--destaque' : ''}${fora ? ' plano--fora' : ''}">
         ${p.selo ? `<span class="plano__selo">${p.selo}</span>` : ''}
         <span class="plano__nome">${p.nome}</span>
         <div class="plano__cred">${p.creditos} créditos</div>
         ${chip}
         <div class="plano__preco">R$ ${dinheiro(preco)} <span>por mês</span>
-          <span class="plano__cheio">${desc ? 'R$ ' + dinheiro(p.preco) : ''}</span>
+          <span class="plano__cheio">${desc && !fora ? 'R$ ' + dinheiro(p.preco) : ''}</span>
         </div>
         <p class="plano__unit">R$ ${dinheiro(unit)} por crédito</p>
         <p class="plano__rende">${p.fotos} fotos ou ${p.videos} vídeos</p>
         <p class="plano__nota">${p.nota}</p>
         <div class="plano__acao">
-          <button type="button" class="btn btn--plano ${p.destaque ? 'btn--escuro' : 'btn--contorno'}" data-plano="${p.id}">
+          ${fora
+            ? `<button type="button" class="btn btn--plano btn--contorno" data-ir-periodo="mensal">Ver no mensal${seta}</button>`
+            : `<button type="button" class="btn btn--plano ${p.destaque ? 'btn--escuro' : 'btn--contorno'}" data-plano="${p.id}">
             ${p.destaque ? 'Começar agora' : 'Escolher'}${seta}
-          </button>
+          </button>`}
         </div>
       </article>`;
     }).join('');
@@ -2166,16 +2177,22 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     grade.addEventListener('scroll', marcarPonto, { passive: true });
     addEventListener('resize', marcarPonto, { passive: true });
 
+    const trocarPeriodo = (per) => {
+      periodoAtual = per;
+      document.querySelectorAll('[data-periodo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.periodo === per)));
+      /* plano escolhido que não existe no período novo volta para o destaque */
+      if (!PL.temPeriodo(planoAtual, periodoAtual)) planoAtual = PLANOS.find((p) => p.destaque) || PLANOS[0];
+      desenharPlanos();
+      atualizarSelo();
+    };
+
     document.querySelectorAll('[data-periodo]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        periodoAtual = btn.dataset.periodo;
-        document.querySelectorAll('[data-periodo]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
-        desenharPlanos();
-        atualizarSelo();
-      });
+      btn.addEventListener('click', () => trocarPeriodo(btn.dataset.periodo));
     });
 
     grade.addEventListener('click', (e) => {
+      const ir = e.target.closest('[data-ir-periodo]');
+      if (ir) { trocarPeriodo(ir.dataset.irPeriodo); return; }
       const btn = e.target.closest('[data-plano]');
       if (!btn) return;
       planoAtual = PLANOS.find((p) => p.id === btn.dataset.plano) || planoAtual;

@@ -28,10 +28,10 @@ const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
    Faltam escala-semestral e escala-anual: o Mercado Pago recusa assinatura acima de R$ 4.000
    ("Cannot pay an amount greater than R$ 4000.00"), também em produção. */
 const PLANOS_PADRAO = {
-  'trial-mensal': '5c501dc8e26d408aaac2c57748cb2d46', // TEMPORÁRIO: plano de teste R$ 1,00. Voltar para 'f76d43462a1344a2afbf7a2097a73991' (R$ 49) depois do teste.
-  'trial-trimestral': 'e0190a39a6c940409f966fee849cbad5',
-  'trial-semestral': '7f251e7bb49840bcb24a940a551dabde',
-  'trial-anual': 'cd679fbcfdb043b895743a9820b4b931',
+  /* Basic (id `trial`): só mensal. Cobra R$ 1,00 no Mercado Pago (plano "basic"),
+     embora a página mostre R$ 49. Os planos Basic de R$ 49 e de 3, 6 e 12 meses
+     foram cancelados em 11/12/2026; para cobrar R$ 49 é preciso criar um plano novo. */
+  'trial-mensal': '5c501dc8e26d408aaac2c57748cb2d46',
   'starter-mensal': 'cb26b85d70774fc29466f2f45c49c36a',
   'starter-trimestral': '947a370d3a3c4c71a47695240fc283bf',
   'starter-semestral': '3696b0b53b6f4457bcf30ce708505a47',
