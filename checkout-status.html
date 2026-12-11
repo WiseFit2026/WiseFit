@@ -85,6 +85,29 @@ h1 b{font-weight:900;background:var(--wf-grad-key);-webkit-background-clip:text;
 .resumo b{font-weight:700;color:#fff}
 .resumo code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.95em;color:rgba(197,219,249,.72);overflow-wrap:anywhere}
 
+/* ---- dados de acesso ---- */
+.acesso{
+  margin:clamp(22px,1.98vw,38px) auto 0;padding:clamp(16px,1.46vw,28px);text-align:left;
+  border-radius:clamp(12px,.94vw,18px);background:rgba(0,205,213,.07);
+  box-shadow:inset 0 0 0 1px rgba(0,205,213,.32);
+}
+.acesso__titulo{margin:0 0 .9em;font-size:clamp(.6875rem,.73vw,.8125rem);font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--wf-eyebrow)}
+.acesso__linha{display:flex;align-items:center;gap:.75em;padding:.7em 0;box-shadow:inset 0 -1px 0 rgba(138,192,255,.12)}
+.acesso__linha:last-of-type{box-shadow:none}
+.acesso__rotulo{flex:0 0 4.6em;font-size:clamp(.75rem,.83vw,.9375rem);color:rgba(197,219,249,.7)}
+.acesso__valor{flex:1 1 auto;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:clamp(.9375rem,1.04vw,1.1875rem);font-weight:700;color:#fff;overflow-wrap:anywhere}
+.acesso__valor--senha{letter-spacing:.18em}
+.acesso__copiar{
+  flex:0 0 auto;cursor:pointer;border:0;border-radius:999px;padding:.45em .95em;
+  font:600 clamp(.6875rem,.73vw,.8125rem)/1 var(--wf-font);color:#CFE4FF;
+  background:rgba(190,217,255,.14);box-shadow:inset 0 0 0 1px rgba(159,200,255,.22);
+}
+.acesso__copiar:hover{background:rgba(190,217,255,.24)}
+.acesso__nota{margin:.9em 0 0;font-size:clamp(.6875rem,.78vw,.875rem);line-height:1.55;color:rgba(197,219,249,.72)}
+.acesso__gerando{display:inline-flex;align-items:center;gap:.6em;font-family:var(--wf-font);font-weight:400;letter-spacing:0;color:var(--wf-body)}
+.acesso__gerando::before{content:'';width:1em;height:1em;border-radius:50%;border:2px solid rgba(197,219,249,.3);border-top-color:var(--wf-acento);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
 .acoes{display:flex;flex-wrap:wrap;gap:clamp(10px,1.04vw,20px);justify-content:center;margin-top:clamp(24px,2.08vw,40px)}
 .btn{
   display:inline-flex;align-items:center;gap:clamp(8px,.83vw,16px);
@@ -140,6 +163,21 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
       <code id="resumoId"></code>
     </div>
 
+    <div class="acesso oculto" id="acesso">
+      <p class="acesso__titulo">Seus dados de acesso</p>
+      <div class="acesso__linha">
+        <span class="acesso__rotulo">Login</span>
+        <span class="acesso__valor" id="acessoLogin"></span>
+        <button type="button" class="acesso__copiar" data-copiar="acessoLogin">Copiar</button>
+      </div>
+      <div class="acesso__linha">
+        <span class="acesso__rotulo">Senha</span>
+        <span class="acesso__valor acesso__valor--senha" id="acessoSenha"><span class="acesso__gerando">gerando…</span></span>
+        <button type="button" class="acesso__copiar oculto" id="copiarSenha" data-copiar="acessoSenha">Copiar</button>
+      </div>
+      <p class="acesso__nota" id="acessoNota">A senha são os 6 últimos números do ID do seu pagamento no Mercado Pago. Se você já tinha conta no Wise Fit, use sua senha atual.</p>
+    </div>
+
     <div class="acoes" id="acoes"></div>
   </section>
 </main>
@@ -179,14 +217,15 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   let situacao = (q.get('s') || (assinatura && assinatura.status) || '').toLowerCase();
   if (['authorized', 'pending', 'rejected'].indexOf(situacao) === -1) situacao = 'erro';
 
-  const SETA = '<span class="btn__icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>';
+  const URL_PLATAFORMA = 'https://wisefit.app.br/auth';
+  const SETA ='<span class="btn__icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m13 5 7 7-7 7"/></svg></span>';
 
   const CENAS = {
     authorized: {
       classe: 'icone--ok',
       desenho: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 6 6L20 6"/></svg>',
       titulo: 'Assinatura <b>confirmada!</b>',
-      recado: 'Você vai receber um e-mail para acessar o Wise Fit. Se não chegar em alguns minutos, confira a caixa de spam.'
+      recado: 'Estamos preparando seu acesso ao Wise Fit. Seus dados de login aparecem logo abaixo.'
     },
     pending: {
       classe: 'icone--espera',
@@ -232,9 +271,87 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     }
     botoes.push('<a class="btn btn--vidro" href="' + comId('/') + '#planos">Ver os planos' + SETA + '</a>');
   } else {
-    botoes.push('<a class="btn btn--cheio" href="/#inicio">Voltar ao site' + SETA + '</a>');
+    botoes.push('<a class="btn btn--cheio" href="' + URL_PLATAFORMA + '">Acessar a plataforma' + SETA + '</a>');
   }
   $('acoes').innerHTML = botoes.join('');
+
+  /* ---- dados de acesso (login = e-mail do pré-checkout, senha = 6 últimos
+     dígitos do ID do pagamento). A senha vem de /api/acesso, que confere no
+     Mercado Pago que a assinatura é deste checkout. O pagamento leva alguns
+     segundos para existir, então a página pergunta de novo até ficar pronto. */
+  if ((situacao === 'authorized' || situacao === 'pending') && checkoutId) {
+    let lead = null;
+    try { lead = JSON.parse(sessionStorage.getItem('wf_checkout') || 'null'); } catch (e) { /* storage bloqueado */ }
+    const emailLead = (lead && lead.checkout_id === checkoutId && lead.email) ? lead.email : '';
+    const primeiroNome = (lead && lead.checkout_id === checkoutId && lead.nome) ? String(lead.nome).trim().split(' ')[0] : '';
+    const assinaturaId = (assinatura && assinatura.checkout_id === checkoutId) ? (assinatura.assinatura_id || '') : '';
+
+    const mostrarAcesso = (login) => {
+      $('acessoLogin').textContent = login || '';
+      $('acesso').classList.remove('oculto');
+    };
+
+    const pronto = (dados) => {
+      mostrarAcesso(emailLead || dados.login);
+      $('acessoSenha').textContent = dados.senha;
+      $('copiarSenha').classList.remove('oculto');
+      if (situacao === 'pending') {
+        /* o pagamento foi aprovado depois do redirecionamento */
+        $('icone').className = 'icone ' + CENAS.authorized.classe;
+        $('icone').innerHTML = CENAS.authorized.desenho;
+        $('titulo').innerHTML = CENAS.authorized.titulo;
+        $('acoes').innerHTML = '<a class="btn btn--cheio" href="' + URL_PLATAFORMA + '">Acessar a plataforma' + SETA + '</a>';
+      }
+      $('recado').textContent = (primeiroNome ? primeiroNome + ', sua' : 'Sua') +
+        ' conta no Wise Fit foi criada. Use os dados abaixo para entrar na plataforma.';
+    };
+
+    const semSenha = (texto) => {
+      $('acessoSenha').textContent = '—';
+      $('acessoNota').textContent = texto;
+    };
+
+    if (situacao === 'authorized') mostrarAcesso(emailLead);
+
+    if (!assinaturaId) {
+      if (situacao === 'authorized') {
+        semSenha('Não conseguimos carregar a senha neste navegador. Ela são os 6 últimos números do ID do pagamento, que aparece no e-mail do Mercado Pago.');
+      }
+    } else {
+      let tentativas = 0;
+      const MAX = 20;            // ~1 minuto
+      const consultar = async () => {
+        tentativas++;
+        let dados = null;
+        try {
+          const r = await fetch('/api/acesso?checkout_id=' + encodeURIComponent(checkoutId) +
+                                '&assinatura_id=' + encodeURIComponent(assinaturaId), { cache: 'no-store' });
+          dados = await r.json().catch(() => null);
+        } catch (e) { dados = null; }
+
+        if (dados && dados.ok && dados.pronto && dados.senha) { pronto(dados); return; }
+        if (dados && !dados.ok && dados.erro !== 'mercado_pago_indisponivel') {
+          if (situacao === 'authorized') semSenha('Não conseguimos carregar a senha agora. Ela são os 6 últimos números do ID do pagamento, que aparece no e-mail do Mercado Pago.');
+          return;
+        }
+        if (tentativas < MAX) { setTimeout(consultar, 3000); return; }
+        if (situacao === 'authorized') semSenha('O pagamento ainda está sendo processado. Recarregue esta página em alguns minutos para ver sua senha.');
+      };
+      consultar();
+    }
+
+    document.querySelectorAll('[data-copiar]').forEach((b) => {
+      b.addEventListener('click', () => {
+        const texto = $(b.getAttribute('data-copiar')).textContent.trim();
+        if (!texto || !navigator.clipboard) return;
+        navigator.clipboard.writeText(texto).then(() => {
+          const antes = b.textContent;
+          b.textContent = 'Copiado';
+          setTimeout(() => { b.textContent = antes; }, 1600);
+        }).catch(() => {});
+      });
+    });
+  }
 
   /* ---- Subscribe ----
      O eventID é SEMPRE 'subscribe-' + checkout_id. O servidor da agência usa
