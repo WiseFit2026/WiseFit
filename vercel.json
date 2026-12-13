@@ -11,7 +11,7 @@
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=604800" }]
     },
     {
-      "source": "/assets/(tracking|planos)\\.js",
+      "source": "/assets/(tracking|planos|suporte)\\.js",
       "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
     },
     {
