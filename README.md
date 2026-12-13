@@ -74,7 +74,7 @@ Tudo em `assets/planos.js`. Os ids (`trial`, `starter`, `popular`, `escala`) e
 os períodos (`mensal`, `trimestral`, `semestral`, `anual`) são **contrato**:
 aparecem nas 16 URLs, no corpo de `/api/assinatura` e nas chaves de `MP_PLANOS`.
 Não renomear. O plano "500" tem id `escala`; o cliente só vê o nome.
-O plano de id `trial` aparece como **Basic** e é vendido só no mensal (`periodos: ['mensal']`).
+Desde 13/12/2026 só há mensal (Basic, Starter, Popular) e trimestral (Starter, Popular, 500). O id `trial` aparece como **Basic**. Ver `periodos` e `destaqueEm` em `planos.js`.
 
 ## 6. Testar
 

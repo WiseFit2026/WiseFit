@@ -19,28 +19,21 @@
 'use strict';
 
 const PLANOS = ['trial', 'starter', 'popular', 'escala'];
-const PERIODOS = ['mensal', 'trimestral', 'semestral', 'anual'];
+const PERIODOS = ['mensal', 'trimestral'];
 const RE_UUID4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-/* Planos de PRODUÇÃO do Mercado Pago (criados em 04/12/2026; os de teste foram cancelados).
-   Usados quando a variável MP_PLANOS não está definida na Vercel.
-   Faltam escala-semestral e escala-anual: o Mercado Pago recusa assinatura acima de R$ 4.000
-   ("Cannot pay an amount greater than R$ 4000.00"), também em produção. */
+/* Planos de PRODUÇÃO do Mercado Pago, usados quando a variável MP_PLANOS não
+   está definida na Vercel. Desde 13/12/2026 a página vende só:
+     mensal      Basic (id trial) · Starter · Popular
+     trimestral  Starter · Popular · 500 (id escala)
+   Qualquer outra combinação é recusada aqui (plano_nao_configurado). */
 const PLANOS_PADRAO = {
-  /* Basic (id `trial`): só mensal. Cobra R$ 1,00 no Mercado Pago (plano "basic"),
-     embora a página mostre R$ 49. Os planos Basic de R$ 49 e de 3, 6 e 12 meses
-     foram cancelados em 11/12/2026; para cobrar R$ 49 é preciso criar um plano novo. */
-  'trial-mensal': '5c501dc8e26d408aaac2c57748cb2d46',
+  'trial-mensal': '658230358b16454399615a5d258af8c6',      // basic, R$ 49,00 por mês
   'starter-mensal': 'cb26b85d70774fc29466f2f45c49c36a',
-  'starter-trimestral': '947a370d3a3c4c71a47695240fc283bf',
-  'starter-semestral': '3696b0b53b6f4457bcf30ce708505a47',
-  'starter-anual': '2d4e70311d0d47c7bf73758694ffea30',
   'popular-mensal': 'aecfc537669e4886a710f787924cb722',
+  'starter-trimestral': '947a370d3a3c4c71a47695240fc283bf',
   'popular-trimestral': 'a18db86991d542eaad938367b45ac3c5',
-  'popular-semestral': '5ff44bfca69741548513800af3ae0e39',
-  'popular-anual': 'c8acc4feaf974e00be060244501b3c3c',
-  'escala-mensal': '55e51ec70d114356b05c7a01cf640bec',
   'escala-trimestral': '9faa56c51c2c45778752e35c23f808dd'
 };
 

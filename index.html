@@ -955,9 +955,9 @@ img{display:block;max-width:100%}
 .periodo em{font-style:normal;opacity:.75;font-weight:500;margin-left:.35em}
 
 .planos{
-  display:grid;grid-template-columns:repeat(4,1fr);
-  gap:clamp(12px,1.04vw,20px);align-items:stretch;
-  margin-top:clamp(28px,2.6vw,50px);
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:clamp(14px,1.25vw,24px);align-items:stretch;
+  max-width:1080px;margin:clamp(28px,2.6vw,50px) auto 0;
 }
 .plano{
   position:relative;display:flex;flex-direction:column;
@@ -1051,9 +1051,6 @@ img{display:block;max-width:100%}
   box-shadow:inset 0 0 0 1px rgba(0,205,213,.42);
 }
 .plano__desconto--vazio{visibility:hidden}
-/* plano que não é vendido no período escolhido (o Basic é só mensal) */
-.plano__desconto--so{background:rgba(10,63,173,.08);color:#0A3FAD;box-shadow:inset 0 0 0 1px rgba(10,63,173,.22)}
-.plano--fora .plano__preco,.plano--fora .plano__unit{opacity:.55}
 
 .planos__pontos{display:none}
 .planos__rodape{
@@ -1205,8 +1202,8 @@ img{display:block;max-width:100%}
 /* ============================================================
    RESPONSIVO
    ============================================================ */
-@media (max-width:1250px){
-  .planos{grid-template-columns:repeat(2,1fr);gap:16px;row-gap:34px}
+@media (max-width:1100px){
+  .planos{gap:14px}
   .plano--destaque{transform:none}
   .plano--destaque:hover{transform:translateY(-4px)}
 }
@@ -1231,7 +1228,7 @@ img{display:block;max-width:100%}
   .prova__marca span{max-width:none}
   .prova__marcas{width:100%}
 
-  /* Planos viram carrossel. Empilhados, o quarto pacote ficava a tres
+  /* Planos viram carrossel. Empilhados, o terceiro pacote ficava a duas
      telas de distancia e ninguem comparava nada; deitados, o cartao
      seguinte aparece pela metade e diz sozinho que da' para arrastar. */
   .planos{
@@ -1634,8 +1631,6 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="periodo" id="periodo" role="group" aria-label="Período da assinatura">
           <button type="button" data-periodo="mensal" aria-pressed="true">Mensal</button>
           <button type="button" data-periodo="trimestral" aria-pressed="false">Trimestral</button>
-          <button type="button" data-periodo="semestral" aria-pressed="false">Semestral</button>
-          <button type="button" data-periodo="anual" aria-pressed="false">Anual</button>
         </div>
       </div>
 
@@ -2071,15 +2066,17 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
   /* ==================================================================
      PLANOS
-     Matriz de preços informada pelo cliente. O destaque fica no
-     Starter: é o que a própria matriz marca como mais escolhido.
+     Matriz de preços informada pelo cliente. O destaque é o cartão do
+     meio: Starter no mensal, Popular no trimestral (planos.js).
      ================================================================== */
   const PL = window.WiseFitPlanos;
   const PLANOS = PL.PLANOS;
   const PERIODOS = PL.CICLOS;      /* mesma forma de antes, com meses e texto a mais */
 
   let periodoAtual = 'mensal';
-  let planoAtual = PLANOS.find((p) => p.destaque) || PLANOS[0];
+  let planoAtual = PL.destaqueDo(periodoAtual);
+  let escolheu = false;      /* enquanto a pessoa não escolhe, o plano segue o destaque do período */
+  const daVez = () => PL.planosDo(periodoAtual);     /* 3 planos por período */
 
   const dinheiro = PL.dinheiro;
   const precoDe = PL.precoMensal;   /* valor por mês, já com o desconto do período */
@@ -2106,37 +2103,32 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     if (!grade) return;
     const desc = PERIODOS[periodoAtual].desconto;
     const rolagem = grade.scrollLeft;          /* trocar de período não pode perder o lugar */
-    grade.innerHTML = PLANOS.map((p) => {
-      /* plano fora do período (o Basic é só mensal): o cartão continua no lugar,
-         com o preço do mensal e um botão que leva para o mensal */
-      const fora = !PL.temPeriodo(p, periodoAtual);
-      const per = fora ? 'mensal' : periodoAtual;
-      const preco = precoDe(p, per);
+    const destaque = PL.destaqueDo(periodoAtual);
+    if (pontos) pontos.innerHTML = daVez().map(() => '<span></span>').join('');
+    grade.innerHTML = daVez().map((p) => {
+      const eDestaque = p === destaque;
+      const preco = precoDe(p, periodoAtual);
       const unit = preco / p.creditos;
       /* O chip do desconto mora no cartão, junto do preço que ele muda.
          No mensal ele continua ocupando o lugar, invisível, para os
-         quatro cartões não dançarem a cada troca de período. */
-      const chip = fora
-        ? '<span class="plano__desconto plano__desconto--so">Só no plano mensal</span>'
-        : `<span class="plano__desconto${desc ? '' : ' plano__desconto--vazio'}">&minus;${Math.round((desc || .2) * 100)}% do preço base</span>`;
+         cartões não dançarem a cada troca de período. */
+      const chip = `<span class="plano__desconto${desc ? '' : ' plano__desconto--vazio'}">&minus;${Math.round((desc || .2) * 100)}% do preço base</span>`;
       return `
-      <article class="plano brilho${p.destaque ? ' plano--destaque' : ''}${fora ? ' plano--fora' : ''}">
-        ${p.selo ? `<span class="plano__selo">${p.selo}</span>` : ''}
+      <article class="plano brilho${eDestaque ? ' plano--destaque' : ''}">
+        ${eDestaque && p.selo ? `<span class="plano__selo">${p.selo}</span>` : ''}
         <span class="plano__nome">${p.nome}</span>
         <div class="plano__cred">${p.creditos} créditos</div>
         ${chip}
         <div class="plano__preco">R$ ${dinheiro(preco)} <span>por mês</span>
-          <span class="plano__cheio">${desc && !fora ? 'R$ ' + dinheiro(p.preco) : ''}</span>
+          <span class="plano__cheio">${desc ? 'R$ ' + dinheiro(p.preco) : ''}</span>
         </div>
         <p class="plano__unit">R$ ${dinheiro(unit)} por crédito</p>
         <p class="plano__rende">${p.fotos} fotos ou ${p.videos} vídeos</p>
         <p class="plano__nota">${p.nota}</p>
         <div class="plano__acao">
-          ${fora
-            ? `<button type="button" class="btn btn--plano btn--contorno" data-ir-periodo="mensal">Ver no mensal${seta}</button>`
-            : `<button type="button" class="btn btn--plano ${p.destaque ? 'btn--escuro' : 'btn--contorno'}" data-plano="${p.id}">
-            ${p.destaque ? 'Começar agora' : 'Escolher'}${seta}
-          </button>`}
+          <button type="button" class="btn btn--plano ${eDestaque ? 'btn--escuro' : 'btn--contorno'}" data-plano="${p.id}">
+            ${eDestaque ? 'Começar agora' : 'Escolher'}${seta}
+          </button>
         </div>
       </article>`;
     }).join('');
@@ -2160,29 +2152,30 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   };
 
   if (grade) {
-    if (pontos) pontos.innerHTML = PLANOS.map(() => '<span></span>').join('');
     desenharPlanos();
     atualizarSelo();
 
     /* No celular o carrossel abre já no plano em destaque: ele é o
        primeiro que a pessoa vê, e os outros ficam a um arrasto. */
-    if (noCarrossel()) {
-      const i = PLANOS.findIndex((p) => p.destaque);
-      const cartao = grade.children[i];
+    const irParaDestaque = () => {
+      if (!noCarrossel()) return;
+      const cartao = grade.querySelector('.plano--destaque');
       if (cartao && grade.firstElementChild) {
         grade.scrollLeft = cartao.offsetLeft - grade.firstElementChild.offsetLeft;
       }
       marcarPonto();
-    }
+    };
+    irParaDestaque();
     grade.addEventListener('scroll', marcarPonto, { passive: true });
     addEventListener('resize', marcarPonto, { passive: true });
 
     const trocarPeriodo = (per) => {
       periodoAtual = per;
       document.querySelectorAll('[data-periodo]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.periodo === per)));
-      /* plano escolhido que não existe no período novo volta para o destaque */
-      if (!PL.temPeriodo(planoAtual, periodoAtual)) planoAtual = PLANOS.find((p) => p.destaque) || PLANOS[0];
+      /* plano escolhido que não existe no período novo vai para o destaque dele */
+      if (!escolheu || !PL.temPeriodo(planoAtual, periodoAtual)) planoAtual = PL.destaqueDo(periodoAtual);
       desenharPlanos();
+      irParaDestaque();
       atualizarSelo();
     };
 
@@ -2191,11 +2184,10 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     });
 
     grade.addEventListener('click', (e) => {
-      const ir = e.target.closest('[data-ir-periodo]');
-      if (ir) { trocarPeriodo(ir.dataset.irPeriodo); return; }
       const btn = e.target.closest('[data-plano]');
       if (!btn) return;
       planoAtual = PLANOS.find((p) => p.id === btn.dataset.plano) || planoAtual;
+      escolheu = true;
       atualizarSelo();
       if (window.WiseFitTracking) {
         WiseFitTracking.evento('ViewContent', {
