@@ -32,6 +32,7 @@ const PLANOS_PADRAO = {
   'trial-mensal': '658230358b16454399615a5d258af8c6',      // basic, R$ 49,00 por mês
   'starter-mensal': 'cb26b85d70774fc29466f2f45c49c36a',
   'popular-mensal': 'aecfc537669e4886a710f787924cb722',
+  'trial-trimestral': 'e1355f5692234816ac8e498820fd28dc',  // basic, R$ 117,60 a cada 3 meses
   'starter-trimestral': '947a370d3a3c4c71a47695240fc283bf',
   'popular-trimestral': 'a18db86991d542eaad938367b45ac3c5',
   'escala-trimestral': '9faa56c51c2c45778752e35c23f808dd'

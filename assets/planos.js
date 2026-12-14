@@ -11,9 +11,10 @@
    a cada período. Trimestral = 3 meses de uma vez, a cada 3 meses.
    O valor é só informativo — quem cobra é o plano no Mercado Pago.
 
-   Desde 13/12/2026 só existem os períodos mensal e trimestral:
+   Desde 13/12/2026 só existem os períodos mensal e trimestral
+   (14/12: Basic entrou também no trimestral):
      mensal      Basic · Starter (destaque) · Popular
-     trimestral  Starter · Popular (destaque) · 500
+     trimestral  Basic · Starter · Popular (destaque) · 500
    `periodos` diz em quais períodos o plano é vendido e `destaqueEm` em quais
    ele é o cartão do meio, com o selo. Os preços são os mesmos de antes.
    ========================================================================== */
@@ -22,8 +23,8 @@
   'use strict';
 
   var PLANOS = [
-    { id: 'trial',   nome: 'Basic',   creditos: 10,  preco: 49,   fotos: 10,  videos: 2,   nota: 'Para você testar e ver se gosta', periodos: ['mensal'] },
-    { id: 'starter', nome: 'Starter', creditos: 50,  preco: 159,  fotos: 50,  videos: 8,   nota: 'Ideal para começar', periodos: ['mensal', 'trimestral'], destaqueEm: ['mensal'], selo: 'Mais escolhido' },
+    { id: 'trial',   nome: 'Basic',   creditos: 10,  preco: 49,   fotos: 10,  videos: 2,   nota: 'Para você testar e ver se gosta', periodos: ['mensal', 'trimestral'] },
+    { id: 'starter', nome: 'Starter', creditos: 50,  preco: 159,  fotos: 50,  videos: 10,   nota: 'Ideal para começar', periodos: ['mensal', 'trimestral'], destaqueEm: ['mensal'], selo: 'Mais escolhido' },
     { id: 'popular', nome: 'Popular', creditos: 200, preco: 519,  fotos: 200, videos: 40,  nota: 'Melhor custo para começar a escalar', periodos: ['mensal', 'trimestral'], destaqueEm: ['trimestral'], selo: 'Mais escolhido' },
     { id: 'escala',  nome: '500',     creditos: 500, preco: 1119, fotos: 500, videos: 100, nota: 'Para catálogos maiores', periodos: ['trimestral'] }
   ];

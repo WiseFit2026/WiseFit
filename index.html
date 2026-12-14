@@ -815,6 +815,14 @@ img{display:block;max-width:100%}
   display:grid;place-items:center;
 }
 .video video,.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+/* vídeo vertical (4:5) no painel deitado: o fundo é a própria capa desfocada */
+.video--vertical{min-height:clamp(380px,34vw,640px);background:#020C1C}
+.video--vertical::before{
+  content:"";position:absolute;inset:-40px;
+  background:url("assets/wisefit-demo-capa.jpg") center/cover no-repeat;
+  filter:blur(28px) brightness(.42) saturate(1.1);
+}
+.video--vertical video{object-fit:contain;z-index:1;background:transparent}
 .video__vazio{text-align:center;padding:clamp(20px,2.08vw,40px);max-width:32rem}
 .video__play{
   width:clamp(62px,4.69vw,90px);height:clamp(62px,4.69vw,90px);
@@ -959,6 +967,7 @@ img{display:block;max-width:100%}
   gap:clamp(14px,1.25vw,24px);align-items:stretch;
   max-width:1080px;margin:clamp(28px,2.6vw,50px) auto 0;
 }
+.planos--4{grid-template-columns:repeat(4,1fr);max-width:1360px}
 .plano{
   position:relative;display:flex;flex-direction:column;
   padding:clamp(22px,1.77vw,34px);
@@ -1215,6 +1224,10 @@ img{display:block;max-width:100%}
   .aplic__catalogo{max-width:440px;margin-inline:auto}
   .video-painel{grid-template-columns:1fr}
   .video{min-height:0;aspect-ratio:16/9;box-shadow:inset 0 1px 0 rgba(138,192,255,.14)}
+  .video--vertical{aspect-ratio:auto;height:min(72svh,600px)}
+}
+@media (max-width:560px){
+  .video--vertical{height:auto;aspect-ratio:4/5}
 }
 @media (max-width:900px){
   .trilho::before{display:none}
@@ -1478,7 +1491,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
         <div class="video-painel__texto">
           <p class="olho">Veja funcionando</p>
           <h2>Do envio da foto ao resultado, <span class="key">em um minuto.</span></h2>
-          <p>Um passeio pela ferramenta: como a peça entra, quais escolhas existem e como o conteúdo sai pronto para usar.</p>
+          <p>A foto da peça no cabide vira a imagem dela vestida, pronta para mandar para a cliente e postar. Dê o play e veja o caminho completo.</p>
           <div class="acoes">
             <a class="btn btn--ghost btn--secao pill pill--ghost" href="#planos">
               ver planos e come&ccedil;ar
@@ -1487,17 +1500,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
           </div>
         </div>
 
-        <!-- PLACEHOLDER: trocar pelo vídeo do Wise Fit.
-             Basta substituir TODO este <div class="video"> por:
-             <div class="video"><video controls playsinline poster="assets/video-capa.jpg"><source src="assets/wisefit.mp4" type="video/mp4"></video></div> -->
-        <div class="video" id="videoWiseFit" data-placeholder="true">
-          <div class="video__vazio">
-            <div class="video__play" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
-            </div>
-            <b>Vídeo de funcionamento</b>
-            <span>Espaço reservado para a demonstração do Wise Fit. Assim que o arquivo chegar, ele entra aqui no lugar deste bloco.</span>
-          </div>
+        <!-- Vídeo do anúncio AD005 (narrado): a peça no cabide vira a peça vestida.
+             É vertical (4:5): o fundo desfocado preenche as laterais do painel. -->
+        <div class="video video--vertical" id="videoWiseFit">
+          <video controls playsinline preload="metadata" poster="assets/wisefit-demo-capa.jpg"
+                 aria-label="Vídeo: a foto da peça no cabide vira a imagem dela vestida em uma modelo">
+            <source src="assets/wisefit-demo.mp4" type="video/mp4">
+          </video>
         </div>
 
       </div>
@@ -2076,7 +2085,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
   let periodoAtual = 'mensal';
   let planoAtual = PL.destaqueDo(periodoAtual);
   let escolheu = false;      /* enquanto a pessoa não escolhe, o plano segue o destaque do período */
-  const daVez = () => PL.planosDo(periodoAtual);     /* 3 planos por período */
+  const daVez = () => PL.planosDo(periodoAtual);     /* 3 no mensal, 4 no trimestral */
 
   const dinheiro = PL.dinheiro;
   const precoDe = PL.precoMensal;   /* valor por mês, já com o desconto do período */
@@ -2105,6 +2114,7 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     const rolagem = grade.scrollLeft;          /* trocar de período não pode perder o lugar */
     const destaque = PL.destaqueDo(periodoAtual);
     if (pontos) pontos.innerHTML = daVez().map(() => '<span></span>').join('');
+    grade.classList.toggle('planos--4', daVez().length === 4);
     grade.innerHTML = daVez().map((p) => {
       const eDestaque = p === destaque;
       const preco = precoDe(p, periodoAtual);
